@@ -40,7 +40,7 @@
   <button type="submit" class="secondary">Ask</button></form></section>
 {% endif %}
 <h2>Recorded evidence{% if iso3 %} for {{ iso3 }} <a class="small" href="/mun/committees/{{ com.id }}/evidence">(show all)</a>{% endif %}</h2>
-<div class="table-wrap"><table>
+<div class="table-wrap" tabindex="0" role="region" aria-label="Recorded evidence"><table>
 <thead><tr><th scope="col">About</th><th scope="col">On</th><th scope="col">Position</th><th scope="col">Shown as</th><th scope="col">Source</th><th scope="col">Recorded</th><th scope="col"><span class="visually-hidden">Remove</span></th></tr></thead>
 <tbody>{% for e in ev %}
 <tr><td>{{ e.country or e.bloc_name }}</td><td>{{ e.target_kind }}{% if e.target_id %} {{ e.target_id }}{% endif %}{% if e.tag_code %} ({{ e.tag_code }}){% endif %}</td>
