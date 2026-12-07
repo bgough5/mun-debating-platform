@@ -1681,3 +1681,20 @@
 #s-visit .k-talk #s-visit-opts { margin: 8px 0 0 -114px; }
 #s-visit .k-talk .s-visit-pair { display: block; }
 #s-visit .k-talk #s-visit-p { min-height: 70px; }
+
+/* ---------- the front door (8 Dec 2026): the title screen with one primary action and a quiet staff door ---------- */
+.s-stage .s-menu .s-btn.huge { font-size: 26px; padding: 20px 22px; }
+.s-stage .s-menu-note { margin: -4px 2px 0; font-family: var(--book); font-size: 16px; color: var(--parchment); }
+.s-stage .s-menu-more { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.s-stage .s-menu .s-menu-more .s-btn { display: grid; justify-content: start; gap: 2px; font-size: 16px; padding: 9px 14px; text-align: left; }
+.s-stage .s-menu .s-menu-more .s-btn small { font-size: 14px; }
+.s-stage #s-continue[hidden] { display: none; }
+.s-stage .s-title-foot { grid-template-columns: 1fr auto; gap: 16px; }
+.s-stage .s-doors { margin: 0; font-family: var(--book); font-size: 15px; color: var(--parchment); }
+.s-stage .s-doors a { color: var(--gilt-lt); text-underline-offset: 3px; }
+.s-stage .s-doors a:hover, .s-stage .s-doors a:focus-visible { color: var(--gilt-hi); }
+@media (max-height: 760px) {
+  .s-stage .s-menu .s-btn.huge { padding: 14px 20px; font-size: 23px; }
+  .s-stage .s-menu .s-menu-more .s-btn { padding: 7px 12px; }
+}
+.s-stage .s-menu-more > :last-child:nth-child(odd) { grid-column: 1 / -1; }

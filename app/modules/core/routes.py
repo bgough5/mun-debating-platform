@@ -33,29 +33,28 @@ def home(request: Request):
     if sess and sess.kind == "student":
         return RedirectResponse("/me", status_code=303)
     if not sess:
-        return render(request, "core/landing.html", {"title": "Welcome"})
+        if request.app.state.settings.module_on("chair"):     # the front door is The Session's title screen (8 Dec 2026)
+            from app.modules.sim.session_routes import title_page
+            return title_page(request, front=True)
+        return render(request, "core/landing.html", {"title": "South Oakleigh Debating & Model UN"})
     db = request.app.state.db
+    st = request.app.state.settings
     with db.read() as conn:
-        from app.web.auth import staff_class_ids
-        ids = staff_class_ids(conn, sess.actor)
-        classes = rows(conn, "SELECT * FROM class WHERE deleted_at IS NULL AND archived_at IS NULL ORDER BY year DESC, name")
-        if ids is not None:
-            classes = [c for c in classes if c["id"] in ids]
-        committees = rows(conn, "SELECT cm.*, cf.name AS conference FROM committee cm JOIN conference cf ON cf.id = cm.conference_id "
-                                "WHERE cm.deleted_at IS NULL AND cf.deleted_at IS NULL AND cm.solo_student_id IS NULL ORDER BY cf.id DESC, cm.id")
-        if ids is not None:
-            committees = [c for c in committees if c["class_id"] in ids]
-        tasks_open = scalar(conn, "SELECT COUNT(*) FROM task WHERE status != 'done' AND deleted_at IS NULL")
         from app.modules.core.resume import in_progress
-        st = request.app.state.settings
         going = [x for x in in_progress(conn, sess.actor)
                  if st.module_on("debating" if x["kind"] != "mun" else "chair")]
         from app.modules.people.groups import saved_groups
         saved = saved_groups(conn, sess.actor)
         has_students = bool(scalar(conn, "SELECT 1 FROM student WHERE deleted_at IS NULL AND active = 1 LIMIT 1"))
-    return render(request, "core/dashboard.html", {"title": "Dashboard", "classes": classes, "committees": committees,
-                                                   "tasks_open": tasks_open, "going": going, "saved": saved,
-                                                   "has_students": has_students})
+        session_done = 0
+        if st.module_on("chair"):
+            from app.web.auth import staff_class_ids
+            ids = staff_class_ids(conn, sess.actor)                 # the same students /session/results shows
+            done = rows(conn, "SELECT st.class_id FROM campaign_save cs JOIN student st ON st.id = cs.student_id "
+                              "WHERE cs.phase = 'done' AND cs.deleted_at IS NULL AND st.deleted_at IS NULL")
+            session_done = sum(1 for r in done if ids is None or r["class_id"] in ids)
+    return render(request, "core/dashboard.html", {"title": "Dashboard", "going": going, "saved": saved,
+                                                   "has_students": has_students, "session_done": session_done})
 
 
 @router.get("/setup")

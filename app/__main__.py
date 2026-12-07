@@ -1,6 +1,6 @@
 """Run the platform:  python -m app [--demo] [--port 8080] [--host 0.0.0.0]
 
-Students on the school Wi-Fi open http://<this laptop's IP>:8080/join
+Students on the school Wi-Fi open http://<this laptop's IP>:8080/ (the front door: The Session, and Sign in with their code)
 """
 from __future__ import annotations
 
@@ -32,8 +32,8 @@ def main() -> None:
     app = create_app(settings)
     ip = local_ip()
     print(f"\n  South Oakleigh Debating & MUN platform ({settings.dataset} data)")
-    print(f"  Staff, on this laptop:   http://localhost:{args.port}/")
-    print(f"  Students, on school Wi-Fi: http://{ip}:{args.port}/join\n")
+    print(f"  On this laptop:            http://localhost:{args.port}/   (staff: Staff & classes, bottom right)")
+    print(f"  Students, on school Wi-Fi: http://{ip}:{args.port}/\n")
     uvicorn.run(app, host=args.host, port=args.port, log_level="warning", ws_ping_interval=20, ws_ping_timeout=20)
 
 

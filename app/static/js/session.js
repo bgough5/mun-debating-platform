@@ -109,7 +109,7 @@
   function titlePage() {
     var ul = $("s-guest-saves"); if (!ul) return;
     var list = slots();
-    $("s-guest-none").hidden = false;
+    if (list.length) $("s-continue").hidden = false;
     list.forEach(function (s, i) {
       var li = h("li"), b = h("button", "s-save");
       b.type = "button";
@@ -165,6 +165,7 @@
       var b = e.target.closest("[data-pick]"); if (b) { pick(b); return; }
       if (e.target.closest("[data-next]")) { A.play("paper"); show(at + 1); return; }
       if (e.target.closest("[data-back]")) { show(at - 1); return; }
+      if (e.target.closest("[data-restart]")) { show(1); return; }
       var t = e.target.closest("#s-seats-box .b-token");
       if (t) { var seat = document.querySelector('.s-seat[data-value="' + t.getAttribute("data-iso") + '"]'); if (seat) { pick(seat); seat.scrollIntoView({ block: "nearest" }); } }
     });
@@ -175,6 +176,7 @@
         box.innerHTML = html;            // our own server-rendered fragment (escaped by the templates)
         loadedFor = choice.pack;
         box.querySelectorAll(".b-token").forEach(function (t) { t.setAttribute("tabindex", "-1"); });
+        if (choice.iso3) box.querySelectorAll('[data-pick="iso3"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-value") === choice.iso3)); });
       }).catch(function () { box.textContent = "The committee didn't load. Go back and try again."; });
     }
     var tipBox = $("s-tips-on");
@@ -192,7 +194,16 @@
         } else window.location.href = r.url;
       }).catch(function (e) { b.disabled = false; say(e.message); });
     });
-    show(1);
+    // Play The Session from the front door (8 Dec 2026): a first session chosen for the player, opened on the briefing
+    var qb = document.body.dataset;
+    if (qb.quickPack) {
+      choice.pack = qb.quickPack; choice.iso3 = qb.quickIso3; choice.length = "quick"; choice.difficulty = "easy";
+      labels.pack = qb.quickPackLabel; labels.iso3 = qb.quickCountry; labels.length = "Quick"; labels.difficulty = "Easy";
+      [["pack", choice.pack], ["length", "quick"], ["difficulty", "easy"]].forEach(function (kv) {
+        document.querySelectorAll('[data-pick="' + kv[0] + '"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-value") === kv[1])); });
+      });
+      moved = false; show(6);
+    } else show(1);
   }
 
   // =====================================================================================================

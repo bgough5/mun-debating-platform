@@ -2,7 +2,6 @@
 {% from "_macros.html" import flag, hidden_csrf %}
 {% block content %}
 <h1>Hi {{ st.first_name }}</h1>
-<p class="lede">{{ st.class_name }}</p>
 <div id="me-live" data-live-channel="class:{{ st.class_id }}" hx-get="/me" hx-select="#me-live" hx-swap="outerHTML" hx-trigger="live-update">
 {% set lives = (dels|selectattr('live')|list) %}
 {% if lives or class_live %}
@@ -11,6 +10,18 @@
   {% for l in class_live if l.id not in (lives|map(attribute='live')|list) %}<li><a class="button" href="/live/{{ l.id }}">Join {{ l.name }}</a></li>{% endfor %}</ul>
 </section>{% endif %}
 </div>
+{% if modules.chair %}
+<section class="session-panel" aria-labelledby="h-session">
+  <div><p class="eyebrow">Model UN · a campaign for one</p><h2 id="h-session">The Session</h2>
+    <p>Draft a resolution, win over the room and pass it at the Summit. Saved as you play.</p>
+    <p class="actions"><a class="button big" href="/session/new?quick=1" hx-boost="false">{{ icon("play") }} {{ "New session" if saves else "Play The Session" }}</a>
+      <a class="button secondary" href="/session/profile" hx-boost="false">Your record</a>
+      <a class="button secondary" href="/session" hx-boost="false">Title screen</a></p></div>
+  {% if saves %}<div><h3>Continue</h3><ul class="session-saves">{% for s in saves[:3] %}<li><a href="/session/s/{{ s.id }}" hx-boost="false"><b>{{ s.title }}</b>
+      <span>as {{ s.country }} · {{ s.where }}{% if s.medal %} · {{ s.medal }}{% endif %}</span></a></li>{% endfor %}</ul></div>{% endif %}
+</section>
+{% endif %}
+<h2 class="me-class">Your class work <span class="muted small">· {{ st.class_name }}</span></h2>
 <div class="grid">
   <section class="card" aria-labelledby="h-del"><h2 id="h-del">My delegations</h2>
     {% for d in dels %}<p>{{ flag(d.flag_svg, d.country) }} <strong>{{ d.country }}</strong> in <a href="/mun/committees/{{ d.committee_id }}">{{ d.committee }}</a>{% if d.role == 'head' %} (head of delegation){% endif %}
@@ -28,10 +39,11 @@
   </section>
 </div>
 {% if modules.chair or modules.intelligence %}
-<section class="card" aria-labelledby="h-solo"><h2 id="h-solo">{{ icon("committee") }} Practise on your own</h2>
-  <ul>{% if modules.chair %}<li><a href="/session" hx-boost="false">The Session</a>: an hour-long Model UN campaign on the board, against rival delegations. Saved as you play.</li>
-    <li><a href="/play" hx-boost="false">Quick vote</a>: one clause, ten minutes, every other country played by the computer.</li>{% endif %}
-    {% if modules.intelligence %}<li><a href="/me/ai-practice">{{ negotiation_label }}</a>: practise a negotiation conversation with another delegation.</li>{% endif %}</ul>
+<section class="card" aria-labelledby="h-solo"><h2 id="h-solo">{{ icon("practice") }} More practice</h2>
+  <ul>{% if modules.chair %}<li><a href="/play" hx-boost="false">Quick vote</a>: one clause, ten minutes, every other country played by the computer.</li>
+    <li><a href="/me/sim">Practice committee</a>: practise a committee your class is running, with up to two classmates.</li>{% endif %}
+    {% if modules.intelligence %}<li><a href="/me/ai-practice">{{ negotiation_label }}</a>: practise a negotiation conversation with another delegation.</li>{% endif %}
+    <li><a href="/practice-game">Classic Whip Count</a>: the original practice game, kept as it was.</li></ul>
 </section>
 {% endif %}
 {% if debating is defined %}{% include "debating/_me.html" ignore missing %}{% endif %}

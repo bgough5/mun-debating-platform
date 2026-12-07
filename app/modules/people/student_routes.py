@@ -93,9 +93,12 @@ def me(request: Request, sess=Depends(require_student)):
         from app.modules.people.pathway import pathway
         path = pathway(conn, sid)
         extra = {}
+        if request.app.state.settings.module_on("chair"):          # The Session comes first on a student's page (8 Dec 2026)
+            from app.modules.sim.campaign.store import my_saves
+            extra["saves"] = my_saves(conn, ("student", sid))
         try:
             from app.modules.debating.service import student_summary
-            extra = student_summary(conn, sid)
+            extra.update(student_summary(conn, sid))
         except ImportError:
             pass
     return render(request, "people/me.html", {"title": "My page", "st": st, "dels": dels, "class_live": class_live, "tasks": tasks,

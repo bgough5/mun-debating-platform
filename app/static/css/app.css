@@ -829,5 +829,31 @@ mark.cm-spot { box-shadow: 0 0 0 2px var(--maroon); }
   .coach { position: static; max-height: none; }
 }
 @media (prefers-reduced-motion: reduce) { .coach *, .coach { animation: none !important; transition: none !important; } }
-/* the front page: The Session first, across the full width (11 Nov) */
-.grid > .play-session { grid-column: 1 / -1; border-top: 4px solid var(--gold); }
+/* a student's page: The Session first, in its own mahogany and brass (8 Dec 2026) */
+.session-panel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem; margin: 1rem 0 1.5rem; padding: 1.4rem 1.6rem;
+  background: linear-gradient(160deg, var(--mahogany), var(--mahogany-xd)); color: var(--parchment); border: 2px solid var(--gilt-md);
+  box-shadow: inset 0 0 0 4px var(--mahogany-xd), inset 0 0 0 5px var(--gilt-dk); }
+.session-panel:not(:has(> div + div)) { grid-template-columns: 1fr; }
+.session-panel h2 { margin: .1rem 0 .5rem; font-size: 1.9rem; color: var(--gilt-lt); }
+.session-panel h3 { margin: 0 0 .5rem; color: var(--gilt-lt); }
+.session-panel .eyebrow { color: var(--gilt-lt); }
+.session-panel p { margin: 0 0 .8rem; }
+.session-panel .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
+.session-panel .button { background: var(--gilt); border-color: var(--gilt-lt); color: var(--ivory-ink); }
+.session-panel .button:hover { background: var(--gilt-lt); border-color: var(--gilt-hi); color: var(--ivory-ink); }
+.session-panel .button.secondary { background: transparent; border-color: var(--gilt-lt); color: var(--gilt-lt); }
+.session-panel .button.secondary:hover { background: var(--mahogany-xd); color: var(--gilt-hi); }
+.session-panel .button .icon { color: inherit; }
+.session-panel :focus-visible { outline-color: var(--gilt-hi); box-shadow: none; }
+.session-saves { list-style: none; margin: 0; padding: 0; display: grid; gap: .5rem; }
+.session-saves a { display: grid; padding: .55rem .8rem; background: var(--ivory); color: var(--ivory-ink); border-left: 4px solid var(--gilt-md); text-decoration: none; }
+.session-saves a:hover { background: var(--parchment-dk); color: var(--ivory-ink); }
+.session-saves span { font-size: .9rem; color: var(--ivory-ink); }
+.me-class { margin-top: 1.5rem; }
+@media (max-width: 760px) { .session-panel { grid-template-columns: 1fr; } }
+/* the staff dashboard (8 Dec 2026): Start something beside The Session, then In progress across the width */
+.dash-zones { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem; align-items: start; margin-bottom: 1rem; }
+.dash-zones > .card { margin: 0; }
+.dash-zones > :only-child { grid-column: 1 / -1; }
+.dash-links { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+@media (max-width: 860px) { .dash-zones { grid-template-columns: 1fr; } }
