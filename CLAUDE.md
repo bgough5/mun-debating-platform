@@ -2,6 +2,19 @@
 
 Owner: Ben Gough, Public Speaking and Debating Coordinator, South Oakleigh College. This is a work project.
 
+## Charter: front door and staff dashboard (agreed 8 Dec 2026)
+
+- **Diagnosis:** the project paused for work priorities, not because the design failed. The front door grew card by card across builds: four ways to play solo (The Session, Quick vote, Practice committee, the classic Whip Count), several sign-ins, and a school-admin look. The Session's game look only starts after you click through.
+- **Lead goal:** a classroom tool.
+- **First user:** students at a lunchtime club, playing The Session on school laptops, with a teacher running it.
+- **First use:** date to be set by Ben (TBC).
+- **Done:** a student opens the platform, sees a game title screen, and is playing The Session within two clicks. A teacher finds everything else through one clear staff door and dashboard.
+- **Smallest version:** a game front door, a tidy staff dashboard, and leftovers of earlier builds removed from both.
+- **Out of scope:** new game mechanics, hosting beyond the laptop, changes to the class Model UN and debating flows, the public repository, phone layouts.
+- **Park date:** set with the first-use date.
+- **Code:** GitHub `bgough5/mun-debating-platform` (private) and Ben's laptop.
+- **Cloud session:** Ben allowed one cloud session on 8 Dec 2026, for this work only, as an exception to the laptop-only rule below.
+
 ## Current state
 
 - **Phases 1–6 are built (22 Oct 2026); Phase 7 (reliability and honesty), Phase 8 (committee flow v4, D-068 to D-072) and Phase 9 (debating and public speaking for the classroom, D-074 to D-077) and Phase 10 (personal sign-in codes, smooth pages, South Oakleigh restyle, D-078 to D-080), 27 Oct 2026,** on branch `platform-build`, draft PR #1 into `main` (Ben merges). Status tables in `docs/phase-reports.md`. The committee flow and its flow charts: `docs/design/mun-committee-flow.html`. Phase 6 (design system, icons, guided simulation, onboarding, content, robustness) is D-058 to D-063. Class size is 1–25 live students (D-022). Not done: the student pilot and everything in `docs/pilot-checklist.md` that needs Ben, staff or the school.
