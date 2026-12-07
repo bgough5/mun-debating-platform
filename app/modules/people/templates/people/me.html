@@ -14,7 +14,7 @@
 <section class="session-panel" aria-labelledby="h-session">
   <div><p class="eyebrow">Model UN · a campaign for one</p><h2 id="h-session">The Session</h2>
     <p>Draft a resolution, win over the room and pass it at the Summit. Saved as you play.</p>
-    <p class="actions"><a class="button big" href="/session/new?quick=1" hx-boost="false">{{ icon("play") }} {{ "New session" if saves else "Play The Session" }}</a>
+    <p class="actions"><a class="button big" href="{{ '/session/new' if saves else '/session/new?quick=1' }}" hx-boost="false">{{ icon("play") }} {{ "New session" if saves else "Play The Session" }}</a>
       <a class="button secondary" href="/session/profile" hx-boost="false">Your record</a>
       <a class="button secondary" href="/session" hx-boost="false">Title screen</a></p></div>
   {% if saves %}<div><h3>Continue</h3><ul class="session-saves">{% for s in saves[:3] %}<li><a href="/session/s/{{ s.id }}" hx-boost="false"><b>{{ s.title }}</b>

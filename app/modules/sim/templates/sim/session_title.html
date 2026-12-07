@@ -31,10 +31,10 @@
         {% elif signed_in %}Your progress is saved as you play.
         {% else %}No sign-in needed: as a guest, your game is kept on this laptop.{% endif %}</p>
       <div class="s-menu-more">
-        {% if not signed_in and not staff %}<a class="s-btn ghost" href="/join">Sign in <small>with the code on your card</small></a>{% endif %}
+        {% if not signed_in and not any_staff %}<a class="s-btn ghost" href="/join">Sign in <small>with the code on your card</small></a>{% endif %}
         <button type="button" class="s-btn ghost" data-primer>How it works <small>the game, briefly</small></button>
         <a class="s-btn ghost" href="/session/new" hx-boost="false">New session <small>choose everything</small></a>
-        {% if not staff and (account or not signed_in) %}<a class="s-btn ghost" href="/session/account" hx-boost="false">{{ "Your account" if account else "Player account" }} <small>{{ "password, sign out" if account else "keep progress anywhere" }}</small></a>{% endif %}
+        {% if not any_staff and (account or not signed_in) %}<a class="s-btn ghost" href="/session/account" hx-boost="false">{{ "Your account" if account else "Player account" }} <small>{{ "password, sign out" if account else "keep progress anywhere" }}</small></a>{% endif %}
         <a class="s-btn ghost" href="/session/profile" hx-boost="false">Your record <small>medals, unlocks</small></a>
         <a class="s-btn ghost" href="/session/almanac" hx-boost="false">Almanac <small>countries, procedure</small></a>
         <button type="button" class="s-btn ghost" data-open="s-settings">Settings <small>sound, motion</small></button>
@@ -58,7 +58,7 @@
     </section>
   </main>
   <footer class="b-bottom s-title-foot"><p class="p-msg" id="s-msg" role="status"></p>
-    <p class="s-doors">{% if staff %}<a href="/" hx-boost="false">Back to your dashboard</a>{% elif signed_in and not account %}<a href="/me">Back to your page</a>{% else %}<a href="/login" hx-boost="false">Staff &amp; classes</a>{% endif %}
+    <p class="s-doors">{% if any_staff %}<a href="/" hx-boost="false">Back to your dashboard</a>{% elif signed_in and not account %}<a href="/me">Back to your page</a>{% else %}<a href="/login" hx-boost="false">Staff &amp; classes</a>{% endif %}
       · <a href="/accessibility">Accessibility</a> · <a href="/privacy">Privacy</a></p></footer>
   {{ settings_panel() }}
 </div>

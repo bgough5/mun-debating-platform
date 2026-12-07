@@ -74,3 +74,10 @@ def test_a_student_sees_the_session_first_on_their_page(app):
     t = me.get("/me").text
     panel = t[t.index("session-panel"):t.index("Your class work")]
     assert "Continue" in panel and f'href="{j["url"]}"' in panel and "as France" in panel
+    assert 'href="/session/new" hx-boost="false"' in panel           # a returning player chooses their own
+
+
+def test_the_session_title_screen_offers_staff_their_way_back(app):
+    c = login_coordinator(Client(app, base_url="http://testserver").__enter__())
+    t = c.get("/session").text
+    assert "Back to your dashboard" in t and 'href="/login"' not in t and 'href="/join"' not in t

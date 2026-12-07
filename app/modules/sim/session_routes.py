@@ -57,6 +57,7 @@ def _common(request: Request) -> dict:
     acc = _account(request)
     return {"signed_in": bool(_student_id(request) or acc), "account": acc["username"] if acc else None,
             "save_base": "/session/a/" if acc else "/session/s/", "staff": _staff(request), "paths": K.PATHS,
+            "any_staff": bool(getattr(request.state, "session", None) and request.state.session.actor.is_staff),     # staff or the Coordinator
             "lengths": E.LENGTHS, "difficulties": E.DIFFICULTIES, "signup_open": AC.open_signup(request.app.state.settings)}
 
 
