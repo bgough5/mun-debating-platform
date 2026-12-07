@@ -57,6 +57,7 @@ def test_titles_match_headings_and_deep_pages_have_breadcrumbs(coord):
             problems.append(("title", url, title, h1))
         path = urlparse(url).path
         depth = len([x for x in path.split("/") if x])
-        if depth >= 2 and 'class="breadcrumb"' not in t and not any(k in path for k in ("/print", "projector", "/chair/committee/")):
+        game = 'class="board-body session-body"' in t     # The Session's standalone screens: Back goes to its title screen (8 Dec 2026)
+        if depth >= 2 and not game and 'class="breadcrumb"' not in t and not any(k in path for k in ("/print", "projector", "/chair/committee/")):
             problems.append(("breadcrumb", url))
     assert problems == []

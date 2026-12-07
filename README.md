@@ -337,7 +337,7 @@ A desktop shortcut can be installed using:
 powershell -ExecutionPolicy Bypass -File tools\install_desktop_shortcut.ps1
 ```
 
-The shortcut launches the application and opens the relevant browser views.
+The shortcut starts the application and opens its front door: The Session's title screen, where students play or sign in with their code and staff choose **Staff & classes** to reach their Dashboard.
 
 ### Demo mode
 

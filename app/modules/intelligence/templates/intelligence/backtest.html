@@ -3,7 +3,7 @@
 <p><a href="/intel">Back to Intelligence</a></p>
 <h1>Backtest: {{ r.source }}</h1>
 {% if r.synthetic %}<div class="notice"><p><strong>Synthetic data.</strong> These votes were generated from a known model, so this shows the method works end to end. It says nothing about accuracy on real UN votes.</p></div>{% endif %}
-<p class="lede">Trained on the earliest {{ r.train_resolutions }} resolutions; each country's vote on the next {{ r.test_resolutions }} was predicted from its voting history alone (on resolutions sharing a tag, or all of them if none did). Real-UN backtests are reported separately from conference calibration (D-013).</p>
+<p class="lede">Trained on the earliest {{ r.train_resolutions }} resolutions; each country's vote on the next {{ r.test_resolutions }} was predicted from its voting history alone (on resolutions sharing a tag, or all of them if none did). Real-UN backtests are reported separately from conference calibration.</p>
 {% for w_ in r.warnings %}<div class="notice">{{ w_ }}</div>{% endfor %}
 <div class="grid">
   <section class="card"><h2>Sample</h2><p class="bigstat">{{ r.n }}</p><p>country-votes</p></section>

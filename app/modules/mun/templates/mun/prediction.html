@@ -3,7 +3,7 @@
 {% set r = pred.result %}
 {% block content %}
 <p><a href="/mun/resolutions/{{ pred.target.resolution_id }}">Back to the resolution</a></p>
-<h1>{{ pred.target.label }}</h1>
+<h1>Prediction: {{ pred.target.label }}</h1>
 <div class="grid">
   <section class="card" aria-labelledby="h-pp">
     <h2 id="h-pp">Chance it passes</h2>
@@ -39,7 +39,7 @@
 <section aria-labelledby="h-swing">
 <h2 id="h-swing">Who decides it (swing list)</h2>
 <p class="small">ΔP is the change in the chance of passing if that country or bloc moves one step toward yes. Rows are ranked by ΔP weighted by how uncertain we are about them
-(movable targets first); ties go to the alphabetically first code (D-012).</p>
+(movable targets first); ties go to the alphabetically first code.</p>
 <div class="table-wrap"><table>
 <thead><tr><th scope="col">#</th><th scope="col">Country or bloc</th><th scope="col" class="num">ΔP(pass)</th><th scope="col" class="num">Uncertainty</th><th scope="col">Evidence</th></tr></thead>
 <tbody>{% for s_ in swing %}

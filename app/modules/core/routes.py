@@ -137,7 +137,7 @@ SOLO_BUILD = REPO_ROOT / "src" / "WhipCount_v2_solo_built.html"
 @router.get("/practice-game")
 def practice_game(request: Request):
     host = request.url.hostname or "localhost"
-    return render(request, "core/practice_game.html", {"title": "Classic practice game: Whip Count v2", "host": host,
+    return render(request, "core/practice_game.html", {"title": "Classic Whip Count", "host": host,
                                                        "solo_available": SOLO_BUILD.exists()})
 
 

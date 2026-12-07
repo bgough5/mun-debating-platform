@@ -14,7 +14,7 @@
   {% if mine %}<h3>Or start with a saved group</h3>
   <ul class="group-list">{% for g in mine %}<li><a href="/start?group={{ g.id }}">{{ g.name }}</a> <span class="muted">· {{ g.n }} student{{ '' if g.n == 1 else 's' }}</span></li>{% endfor %}</ul>
   {% else %}<p class="small muted">When you start an activity, you can save the students you ticked as a group, such as “Debating Jr BGO”, to tick them in one go next time.</p>{% endif %}
-  <p class="small"><a href="/people/groups">Saved groups</a> · <a href="/people/cards">Print sign-in cards</a></p>{% endif %}
+  <p class="small"><a href="/people/groups">Groups</a> · <a href="/people/cards">Print sign-in cards</a></p>{% endif %}
 </section>{% endif %}
 {% if modules.chair %}<section class="card dash-session" aria-labelledby="h-session"><h2 id="h-session">{{ icon("committee") }} The Session</h2>
 <p>The Model UN campaign students play on their own, at the club or at home. Students sign in with their code to keep their progress.</p>

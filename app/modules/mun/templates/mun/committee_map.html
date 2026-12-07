@@ -2,7 +2,7 @@
 {% from "_macros.html" import breadcrumb %}
 {% block content %}
 {% if staff %}{{ breadcrumb([("Model UN", "/mun"), (com.name, "/mun/committees/" ~ com.id), ("World map", None)]) }}
-{% else %}{{ breadcrumb([("Me", "/me"), (com.name, "/me/committees/" ~ com.id ~ "/prepare"), ("World map", None)]) }}{% endif %}
+{% else %}{{ breadcrumb([("My page", "/me"), (com.name, "/me/committees/" ~ com.id ~ "/prepare"), ("World map", None)]) }}{% endif %}
 <h1>{{ icon("conference") }} {{ title }}</h1>
 <p class="lede">Every country in the room has a token on its home. Colour the board by the UN regional groups, or light up a bloc or an alliance to see who might stand together.</p>
 
