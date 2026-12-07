@@ -7,11 +7,11 @@ Owner: Ben Gough, Public Speaking and Debating Coordinator, South Oakleigh Colle
 - **Diagnosis:** the project paused for work priorities, not because the design failed. The front door grew card by card across builds: four ways to play solo (The Session, Quick vote, Practice committee, the classic Whip Count), several sign-ins, and a school-admin look. The Session's game look only starts after you click through.
 - **Lead goal:** a classroom tool.
 - **First user:** students at a lunchtime club, playing The Session on school laptops, with a teacher running it.
-- **First use:** date to be set by Ben (TBC).
+- **First use:** the first week of Term 1, 2027.
 - **Done:** a student opens the platform, sees a game title screen, and is playing The Session within two clicks. A teacher finds everything else through one clear staff door and dashboard.
 - **Smallest version:** a game front door, a tidy staff dashboard, and leftovers of earlier builds removed from both.
 - **Out of scope:** new game mechanics, hosting beyond the laptop, changes to the class Model UN and debating flows, the public repository, phone layouts.
-- **Park date:** set with the first-use date.
+- **Park date:** if students haven't used it for real by the end of week 4 of Term 1, 2027, park it.
 - **Code:** GitHub `bgough5/mun-debating-platform` (private) and Ben's laptop.
 - **Cloud session:** Ben allowed one cloud session on 8 Dec 2026, for this work only, as an exception to the laptop-only rule below.
 
