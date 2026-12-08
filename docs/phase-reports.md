@@ -151,6 +151,20 @@ Work package: the Phase 7 comment on PR #1. All eight items done.
 - **Latency:** client p95 0.74 → about 0.90 s (slope +0.16 s an hour); server-side p95 0.51 → 0.58 s. Cause, measured: on the database as it stood at the end of the run, one live-fragment request costs about 1 ms (13%) more than on a fresh one, because the load test's speakers lists fill up (25 → 47 waiting entries: its chair adds speakers to the general list faster than it calls them during moderated caucuses). With 30 clients queuing for 8 worker threads, 13% more work per request becomes the drift. It is **bounded**: a delegation can wait only once per list, so the lists stop growing at the number of delegations (31 here). Rendering does not slow with history otherwise (10 ms at 0 and at 160 votes of history). The server's other counters (pooled connections, threads, caches, live subscriptions, Python objects) were flat for the whole run. **Mitigation:** none needed for a lesson; if a list grows long, the chair clears it.
 - **Not valid:** an earlier soak run that day (code was edited under the running server; requests failed after 30 minutes) and one cut short by a worker restart. `tools/loadtest.py` now writes each memory sample as it goes (`rss.jsonl`).
 
+#### Soak re-run, 8 Dec 2026 (main plus the speech-writing branch)
+
+The same 90-minute soak, run from a frozen copy of the speech-writing branch in the cloud container (4 cores, Python 3.13). 2,004 changes, 58,822 live updates; **0 lost events, 0 errors, 0 reconnects** (7 keep-alive retries).
+
+| Minutes | 0 | 10 | 20 | 30 | 40 | 50 | 60 | 70 | 80 | 85 |
+|---|---|---|---|---|---|---|---|---|---|---|
+| Server memory at window end (MB) | 146.3 | 150.1 | 153.8 | 157.1 | 157.9 | 158.1 | 158.2 | 158.2 | 158.3 | 158.3 |
+| Live-update p95 (s, client side) | 0.87 | 0.87 | 0.91 | 1.14 | 1.07 | 1.07 | 1.09 | 1.23 | 1.13 | 1.39 |
+
+- **Memory:** target met, just: +9.8 MB between minute 10 and minute 70 (target <10 MB), and flat from minute 40 to the end.
+- **Latency:** p95 1.11 s over the run (p50 0.52 s, p99 1.30 s, max 1.88 s), above the 1 s target; it rises about 0.15 s an hour, as in Phase 7. A browser test overlapped about one minute of minute 5.
+- **Measured against Phase 7 on the same machine:** a 10-minute run of the `phase-7-complete` code under the same load gave p95 0.60 s (p50 0.29 s) against 0.87 s (p50 0.40 s) for the current code in its first 10 minutes. The server's median for a live fragment under load went from 256 to 366 ms, and for a Chair's motion POST from 156 to 415 ms. So the slowdown is in the code added since Phase 7, not the machine. The speech-writing work does not touch the live path. Which change costs the time was not established: a quiet server answers a repeated fragment in about 2 ms on both versions (it is cached), so the cost is in the first render after each change. Next step: time the first render after a change, version by version (a bisect from `phase-7-complete` to `main`).
+- This matters for a live class committee of about 30, not for The Session (solo, no live channel).
+
 ### Item 2 in detail
 
 `tools/chaos_loop.sh 100`: the server is killed with SIGKILL mid-burst (a chair adding speakers and 12 students voting), restarted on the same data, and checked: every acknowledged speaker and vote present, database integrity "ok", event numbers unique, the chair reconnects to the same state, and a client that reconnects is sent exactly the changes it missed. **100 passed, 0 failed**, 6.7 s a run. Each run killed the server after 2 speaker adds and 3–8 votes had been acknowledged. The single failure in 11 early Phase 6 runs (before the test waited for acknowledged actions) did not reproduce.
