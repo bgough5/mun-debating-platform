@@ -21,7 +21,8 @@ def start_guest(c, pack="comet_halcyon", iso="NZL"):
 
 def test_a_guest_plays_without_a_code_and_nothing_is_kept(app):
     c = guest(app)
-    assert "Play The Session as a guest" in c.get("/join").text and "/session/new?quick=1" in c.get("/").text
+    assert "Play The Session as a guest" in c.get("/join").text and 'href="/club/mun"' in c.get("/").text   # two doors (8 Dec)
+    assert "/session/new?quick=1" in c.get("/club/mun").text
     assert 'href="/play"' not in c.get("/").text                 # Quick vote left the front door (8 Dec 2026)
     page = c.get("/play").text
     assert "playing as a guest" in page and "Comet Halcyon-7" in page and "Migration" in page.replace("migration", "Migration")
