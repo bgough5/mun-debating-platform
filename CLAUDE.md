@@ -14,6 +14,11 @@ Owner: Ben Gough, Public Speaking and Debating Coordinator, South Oakleigh Colle
 - **Park date:** if students haven't used it for real by the end of week 4 of Term 1, 2027, park it.
 - **Code:** GitHub `bgough5/mun-debating-platform` (private) and Ben's laptop.
 - **Cloud session:** Ben allowed one cloud session on 8 Dec 2026, for this work only, as an exception to the laptop-only rule below.
+- **Built** (8 Dec, PR 6): the game front door at `/`, a quick start (two clicks to playing), the three-zone staff Dashboard, The Session first on `/me` with More practice below, and a platform-wide clean-up. See `docs/design/front-door.md`.
+- **Later, agreed with Ben:**
+  - **One student identity:** hide player accounts on school laptops, so club progress always follows the code.
+  - **Smarter quick start:** returning players start on their next unlocked scenario.
+  - **Revisit the front door** when the class Model UN and debating tools get their next round of work (Ben: they matter as much as The Session). Probably two equal doors, Play and Class work.
 
 ## Current state
 
