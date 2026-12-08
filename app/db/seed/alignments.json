@@ -4,7 +4,7 @@
   "name": "NATO (North Atlantic Treaty Organization)",
   "kind": "Military alliance",
   "source": "https://www.nato.int/cps/en/natohq/topics_52044.htm",
-  "notes": "Membership entered from memory by the build session (30 Oct 2026). Check against the source before relying on it. Shown on the map only; not used by the prediction model.",
+  "notes": "Membership entered from memory. Check against the source before relying on it. Shown on the map only; not used by the prediction model.",
   "members": [
    "ALB",
    "BEL",
@@ -45,7 +45,7 @@
   "name": "African Union",
   "kind": "Continental union",
   "source": "https://au.int/en/member_states/countryprofiles2",
-  "notes": "Membership entered from memory by the build session (30 Oct 2026). Check against the source before relying on it. Shown on the map only; not used by the prediction model. Every African UN member is listed; some members' participation is suspended from time to time.",
+  "notes": "Membership entered from memory. Check against the source before relying on it. Shown on the map only; not used by the prediction model. Every African UN member is listed; some members' participation is suspended from time to time.",
   "members": [
    "AGO",
    "BDI",
@@ -108,7 +108,7 @@
   "name": "ASEAN (Association of Southeast Asian Nations)",
   "kind": "Regional organisation",
   "source": "https://asean.org/member-states/",
-  "notes": "Membership entered from memory by the build session (30 Oct 2026). Check against the source before relying on it. Shown on the map only; not used by the prediction model. Timor-Leste joined as the eleventh member in October 2025.",
+  "notes": "Membership entered from memory. Check against the source before relying on it. Shown on the map only; not used by the prediction model. Timor-Leste joined as the eleventh member in October 2025.",
   "members": [
    "BRN",
    "KHM",
@@ -128,7 +128,7 @@
   "name": "G20 (member countries)",
   "kind": "Economic forum",
   "source": "https://g20.org/about-the-g20/",
-  "notes": "Membership entered from memory by the build session (30 Oct 2026). Check against the source before relying on it. Shown on the map only; not used by the prediction model. The European Union and the African Union are also members; only the 19 countries are shown.",
+  "notes": "Membership entered from memory. Check against the source before relying on it. Shown on the map only; not used by the prediction model. The European Union and the African Union are also members; only the 19 countries are shown.",
   "members": [
    "ARG",
    "AUS",
@@ -156,7 +156,7 @@
   "name": "BRICS (full members)",
   "kind": "Economic grouping",
   "source": "https://brics.br/en/about-brics",
-  "notes": "Membership entered from memory by the build session (30 Oct 2026). Check against the source before relying on it. Shown on the map only; not used by the prediction model. Saudi Arabia was invited but its membership is unclear, so it is not listed.",
+  "notes": "Membership entered from memory. Check against the source before relying on it. Shown on the map only; not used by the prediction model. Saudi Arabia was invited but its membership is unclear, so it is not listed.",
   "members": [
    "BRA",
    "RUS",

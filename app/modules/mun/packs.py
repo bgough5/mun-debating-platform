@@ -8,7 +8,7 @@ from app.db import Writer, one, scalar
 from app.db.seed import PACK_ISO3, PACK_TOPIC, load_pack
 from app.modules.mun import service
 
-PACK_SOURCE = "v2 pack (src/pack_climate2026.js), hand-entered July 2026; source document not in the repo (audit §2)"
+PACK_SOURCE = "Practice climate pack (hand-entered); no source document attached"
 
 # Example amendments built from the v2 amendment types (tag change + text change).
 EXAMPLE_AMENDMENTS = [("2.6", "review", "VUT"), ("2.1", "soften", "SAU"), ("2.2", "exempt", "IND")]
@@ -28,7 +28,7 @@ def load_climate_conference(w: Writer, class_id: int | None = None, name_suffix:
     topic_id = scalar(w.conn, "SELECT id FROM topic WHERE code = ?", (PACK_TOPIC,))
     ct = one(w.conn, "SELECT * FROM committee_type WHERE code = 'ga_plenary'")
     conf = service.create_conference(w, pack["meta"]["conference"] + name_suffix, organiser="UNAA Victoria",
-                                     notes="Loaded from the v2 climate pack. Values are unsourced model estimates.")
+                                     notes="A practice climate conference. Values are unsourced model estimates.")
     com = service.create_committee(w, conf, pack["meta"]["committee"], ct["id"], None, topic_id, class_id)
     isos = [PACK_ISO3[c["n"]] for c in pack["countries"]]
     dels = dict(zip(isos, service.add_delegations(w, com, isos)))
