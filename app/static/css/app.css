@@ -177,10 +177,17 @@ form.stack.wide-form { max-width: none; }
 .chip-picks { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
 /* Teleprompter (D-105): light text on dark, read at the gold line a third of the way down */
 .prompter { margin: 1rem 0; }
+/* With the teleprompter the timer is a strip, so the speech fits on a laptop screen */
+.timer-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
+.timer-strip .run-stage { display: flex; align-items: baseline; gap: 1rem; padding: .4rem 1rem; text-align: left; }
+.timer-strip .run-timer { font-size: 2.4rem; }
+.timer-strip .run-phase-text { font-size: 1rem; }
+.timer-strip .run-controls { margin: 0; }
+.timer-strip > p { margin: 0; }
 .prompter-controls { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin-bottom: .5rem; }
 .prompter-speed { font-weight: 600; min-width: 11rem; text-align: center; }
-.prompter-window { position: relative; height: 60vh; overflow-y: auto; background: var(--ink); color: var(--white); border-radius: var(--radius); padding: 0 8%; line-height: 1.5; scrollbar-width: thin; }
-.prompter-window::before { content: ""; position: sticky; display: block; top: 33%; height: 0; border-top: 3px solid var(--gold-lt); margin: 0 -8%; z-index: 1; pointer-events: none; }
+.prompter-window { position: relative; height: max(18rem, calc(100vh - 22rem)); overflow-y: auto; background: var(--ink); color: var(--white); border-radius: var(--radius); padding: 0 8%; line-height: 1.5; scrollbar-width: thin; }
+.prompter-window::before { content: ""; position: sticky; display: block; top: 33%; height: 4px; border-left: 2.2rem solid var(--gold-lt); border-right: 2.2rem solid var(--gold-lt); margin: 0 -8% -4px; z-index: 1; pointer-events: none; }
 .prompter-text { padding: 20vh 0 45vh; }
 .prompter-text p { margin: 0 0 .9em; }
 .prompter-text .prompter-part { font-size: .55em; text-transform: uppercase; letter-spacing: .08em; color: var(--gold-lt); margin-bottom: .3em; }

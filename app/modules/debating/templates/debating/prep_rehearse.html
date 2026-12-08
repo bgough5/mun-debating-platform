@@ -4,7 +4,7 @@
 {{ breadcrumb([("Prep and practise", "/me/prep"), (speech.title, "/me/prep/speeches/" ~ speech.id), ("Rehearse", None)]) }}
 <h1>{{ icon("play") }} {{ title }}</h1>
 {% if view == 'prompter' %}
-<p class="lede">Your whole speech scrolls past at a speaking pace, against your target of {{ speech.target_seconds|mmss }}. Read the line by the gold marker. Space starts and pauses; the up and down arrows change the speed.</p>
+<p class="lede">Your whole speech scrolls past at a speaking pace, against your target of {{ speech.target_seconds|mmss }}. Read the line between the gold markers. Space starts and pauses; the up and down arrows change the speed.</p>
 {% else %}
 <p class="lede">One part at a time, against your target of {{ speech.target_seconds|mmss }}. Use the arrow keys or the buttons to move on. When you're done, save it as a practice speech to score yourself.</p>
 {% endif %}
@@ -13,7 +13,7 @@
   <a href="/me/prep/speeches/{{ speech.id }}/rehearse" {% if view == 'cards' %}aria-current="page"{% endif %}>One part at a time</a>
   <a href="/me/prep/speeches/{{ speech.id }}/rehearse?view=prompter" {% if view == 'prompter' %}aria-current="page"{% endif %}>Teleprompter</a>
 </nav>
-<div data-practice data-rehearsing>
+<div data-practice data-rehearsing{% if view == 'prompter' %} class="timer-strip"{% endif %}>
   <input type="hidden" name="target_seconds" value="{{ speech.target_seconds }}">
   <input type="hidden" name="think_seconds" value="0">
   <div class="run-stage" data-phase="idle">
