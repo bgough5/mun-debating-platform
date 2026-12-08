@@ -96,4 +96,6 @@ def test_teachers_see_the_marks_read_only(page, live):
     assert page.locator("[data-c-tab=phrases]").count() == 0
     page.click("[data-c-mark=filler]")
     page.wait_for_selector(".coach-read mark.cm-filler")
+    # Buttons fade between colours (.12 s); let the pressed chip settle before axe measures its contrast.
+    page.wait_for_function("getComputedStyle(document.querySelector('[data-c-mark=filler]')).backgroundColor === 'rgb(98, 23, 35)'")
     assert not axe(page, "coach_staff")
