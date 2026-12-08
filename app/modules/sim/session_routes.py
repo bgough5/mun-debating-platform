@@ -57,17 +57,24 @@ def _common(request: Request) -> dict:
     acc = _account(request)
     return {"signed_in": bool(_student_id(request) or acc), "account": acc["username"] if acc else None,
             "save_base": "/session/a/" if acc else "/session/s/", "staff": _staff(request), "paths": K.PATHS,
+            "any_staff": bool(getattr(request.state, "session", None) and request.state.session.actor.is_staff),     # staff or the Coordinator
             "lengths": E.LENGTHS, "difficulties": E.DIFFICULTIES, "signup_open": AC.open_signup(request.app.state.settings)}
 
 
 @router.get("/session")
 def session_title(request: Request):
+    return title_page(request)
+
+
+def title_page(request: Request, front: bool = False):
+    """The title screen. `front` is the platform's front door (`/`, 8 Dec 2026): the same screen, with the school's
+    ways in (a student's code, the staff door) instead of a link back to the platform."""
     owner = _owner(request)
     saves = []
     if owner:
         with request.app.state.db.read() as conn:
             saves = S.my_saves(conn, owner)
-    resp = render(request, "sim/session_title.html", {"title": "The Session", "saves": saves, **_common(request)})
+    resp = render(request, "sim/session_title.html", {"title": "The Session", "saves": saves, "front": front, **_common(request)})
     acc = _account(request)
     if acc:                                                      # a remembered sign-in is replaced at most daily
         with request.app.state.db.write(_who(request)) as w:
@@ -87,7 +94,26 @@ def session_new(request: Request):
         locks = {x["code"]: x for x in prof["scenarios"]}
         cards = [{**c, "locked": locks[c["code"]]["locked"], "needs": locks[c["code"]]["needs"]} for c in cards]
         approaches = prof["approaches"]
-    return render(request, "sim/session_new.html", {"title": "New session", "scenarios": cards, "approaches": approaches, **_common(request)})
+    quick = _quick_start(request, cards) if request.query_params.get("quick") else None
+    return render(request, "sim/session_new.html", {"title": "New session", "scenarios": cards, "approaches": approaches,
+                                                    "quick": quick, **_common(request)})
+
+
+def _quick_start(request: Request, cards: list[dict]) -> dict | None:
+    """Play The Session from the front door (8 Dec 2026): a short first session, chosen for the player, so the setup
+    opens on the briefing and one click takes the seat. The first open scenario (Beginner first), the seat with the
+    most delegations that share its main aim, Quick length, Easy rivals. Every choice can still be changed (Back)."""
+    card = next((c for c in cards if not c.get("locked")), None)
+    if not card:
+        return None
+    db = request.app.state.db
+    with db.read() as conn:
+        with S.LOCK:
+            seats = S.country_choices(S.scenario(db, conn, card["code"]))
+    if not seats:
+        return None
+    seat = max(seats, key=lambda x: (x["allies"], not x["veto"]))           # the first such seat, A to Z
+    return {"pack": card["code"], "pack_title": card["title"], "iso3": seat["iso3"], "country": seat["name"]}
 
 
 @router.get("/session/profile")

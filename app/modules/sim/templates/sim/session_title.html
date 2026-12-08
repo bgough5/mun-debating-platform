@@ -1,6 +1,7 @@
 {% from "sim/_session_head.html" import head, emblem, settings_panel %}{{ head(title) }}
-{# The Session's title screen (D-101). Open to everyone; a signed-in student sees their own saved sessions, a guest
-   sees the session kept in this browser (session.js fills it in). #}
+{# The Session's title screen (D-101), and the platform's front door at `/` (8 Dec 2026): one screen, one primary action.
+   A signed-in player sees their own saved sessions; a guest sees the session kept in this browser (session.js fills
+   it in). The staff door is a quiet link in the corner. #}
 <body class="board-body session-body" data-page="title" data-signed-in="{{ 'yes' if signed_in else 'no' }}">
 <a class="skip" href="#main">Skip to the menu</a>
 <div id="b-stage" class="b-stage s-stage">
@@ -9,7 +10,7 @@
   <header class="b-top">
     {{ emblem() }}
     <div class="b-titles">
-      <p class="b-kicker">Model UN · a campaign for one</p>
+      <p class="b-kicker">{{ "South Oakleigh Debating & Model UN" if front else "Model UN · a campaign for one" }}</p>
       <h1 class="b-committee" id="b-committee">{{ title }}</h1>
       <p class="b-ribbon"><span class="b-ribbon-text">Three stages to draft it. One summit to pass it.</span></p>
     </div>
@@ -17,26 +18,27 @@
 
   <main class="s-title-main" id="main" tabindex="-1">
     <nav class="s-menu" id="s-menu" aria-label="The Session">
-      <a class="s-btn huge" href="/session/new" hx-boost="false">New session <small>about an hour</small></a>
-      <div class="s-doc" id="s-continue">
+      <a class="s-btn huge" id="s-play" href="/session/new?quick=1" hx-boost="false">Play The Session <small>a short first session</small></a>
+      <div class="s-doc" id="s-continue"{% if not saves %} hidden{% endif %}>
         <h2>Continue</h2>
-        {% if account %}<p class="s-sub">Signed in as <b>{{ account }}</b> · <a href="/session/account" hx-boost="false">Your account</a></p>{% endif %}
         {% if signed_in %}
-          {% if saves %}
           <ul class="s-saves">{% for s in saves %}<li><a href="{{ save_base }}{{ s.id }}" hx-boost="false"><b>{{ s.title }}</b>
             {% if s.medal %}<span class="s-medal">{{ s.medal }}</span>{% else %}<span></span>{% endif %}
             <span>as {{ s.country }} · {{ s.where }}</span></a></li>{% endfor %}</ul>
-          {% else %}<p class="s-sub">No sessions yet. Start one: your progress is saved as you play.</p>{% endif %}
-        {% else %}
-          <ul class="s-saves" id="s-guest-saves"></ul>
-          <p class="s-sub" id="s-guest-none">You're playing as a guest: a session is kept on this laptop only.
-            <a href="/session/account" hx-boost="false">Sign in or create an account</a> to keep your progress, or <a href="/join">sign in with your school code</a>.</p>
-        {% endif %}
+        {% else %}<ul class="s-saves" id="s-guest-saves"></ul>{% endif %}
       </div>
-      <a class="s-btn ghost" href="/session/profile" hx-boost="false">Your record <small>medals, countries, what's unlocked</small></a>
-      <button type="button" class="s-btn ghost" data-primer>How it works <small>every part of the game, briefly</small></button>
-      <a class="s-btn ghost" href="/session/almanac" hx-boost="false">Almanac <small>countries, procedure, how votes work</small></a>
-      <button type="button" class="s-btn ghost" data-open="s-settings">Settings <small>sound, music, motion</small></button>
+      <p class="s-menu-note">{% if account %}Signed in as <b>{{ account }}</b>: your progress is saved as you play.
+        {% elif signed_in %}Your progress is saved as you play.
+        {% else %}No sign-in needed: as a guest, your game is kept on this laptop.{% endif %}</p>
+      <div class="s-menu-more">
+        {% if not signed_in and not any_staff %}<a class="s-btn ghost" href="/join">Sign in <small>with the code on your card</small></a>{% endif %}
+        <button type="button" class="s-btn ghost" data-primer>How it works <small>the game, briefly</small></button>
+        <a class="s-btn ghost" href="/session/new" hx-boost="false">New session <small>choose everything</small></a>
+        {% if not any_staff and (account or not signed_in) %}<a class="s-btn ghost" href="/session/account" hx-boost="false">{{ "Your account" if account else "Player account" }} <small>{{ "password, sign out" if account else "keep progress anywhere" }}</small></a>{% endif %}
+        <a class="s-btn ghost" href="/session/profile" hx-boost="false">Your record <small>medals, unlocks</small></a>
+        <a class="s-btn ghost" href="/session/almanac" hx-boost="false">Almanac <small>countries, procedure</small></a>
+        <button type="button" class="s-btn ghost" data-open="s-settings">Settings <small>sound, motion</small></button>
+      </div>
     </nav>
 
     <section class="s-hero" aria-labelledby="s-hero-h">
@@ -55,7 +57,9 @@
       </div>
     </section>
   </main>
-  <footer class="b-bottom"><p class="p-msg" id="s-msg" role="status"></p></footer>
+  <footer class="b-bottom s-title-foot"><p class="p-msg" id="s-msg" role="status"></p>
+    <p class="s-doors">{% if any_staff %}<a href="/" hx-boost="false">Back to your dashboard</a>{% elif signed_in and not account %}<a href="/me">Back to your page</a>{% else %}<a href="/login" hx-boost="false">Staff &amp; classes</a>{% endif %}
+      · <a href="/accessibility">Accessibility</a> · <a href="/privacy">Privacy</a></p></footer>
   {{ settings_panel() }}
 </div>
 </body>

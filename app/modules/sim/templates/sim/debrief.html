@@ -50,7 +50,7 @@
 
 <section class="card" aria-labelledby="h-prof">
   <h2 id="h-prof">{{ icon("delegation") }} {{ "Delegate profiles" if staff else "Your delegate profile" }}</h2>
-  <p class="small">Feedback, not a grade. "Mandate" means what the evidence says the country would do; it is judged against the evidence-based prediction, and {{ "you can override it" if staff else "your teacher can override it" }} (D-009).</p>
+  <p class="small">Feedback, not a grade. "Mandate" means what the evidence says the country would do; it is judged against the evidence-based prediction, and {{ "you can override it" if staff else "your teacher can override it" }}.</p>
   {% for p in d.profiles %}
   <div class="card">
     <h3>{{ p.country }}{% if p.students %} ({{ p.students|join(", ") }}){% endif %}: {{ p.profile.name }}</h3>

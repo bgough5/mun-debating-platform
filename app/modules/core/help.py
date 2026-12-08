@@ -60,7 +60,8 @@ CONTEXT = [
         "Friends and foes: for each operative clause, record who you think is with you. The engine's estimate is beside it, labelled as an estimate.",
     ]),
     ("/me", "Your page", [
-        "Your delegation, tasks, live sessions, debates, practice speeches and pathway milestones.",
+        "The Session first (continue, new, your record), then your delegation, tasks, live sessions, debates, practice speeches and pathway milestones.",
+        "More practice: Quick vote, a practice committee, the classic Whip Count.",
         "Practise: timed speeches with rubric self-review. Practice negotiation: practise negotiating with a rule-based partner, which is not AI (an AI service is used only if your school has approved one).",
     ]),
     ("/mun", "Model UN", [
@@ -103,9 +104,10 @@ CONTEXT = [
         "AI features are offline unless the school's approval is recorded in AI settings.",
     ]),
     ("/", "This platform", [
-        "Start an activity (from the Dashboard): Model UN, a class debate, public speaking or your own format, for whoever is here today.",
+        "The Dashboard: Start something, what's In progress (Resume), and The Session (students' results, player accounts).",
+        "Start an activity: Model UN, a class debate, public speaking or your own format, for whoever is here today.",
         "Model UN: prediction, resolution workspace and live chair tools. Debating: class debates, speaking rounds and student preparation.",
-        "Students sign in at /join with the personal code on their sign-in card.",
+        "Students open the same address: it opens on The Session. They choose Sign in and type the personal code on their sign-in card.",
         "Every change is saved as it happens; Undo and History are available on most pages.",
     ]),
 ]

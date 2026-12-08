@@ -1,5 +1,5 @@
 # Puts a "SOC Debating & MUN" shortcut, with the College crest as its icon, on this user's desktop.
-# Clicking it runs launch_platform.ps1: starts the platform and opens the staff and student windows.
+# Clicking it runs launch_platform.ps1: starts the platform and opens the front door (The Session's title screen).
 #   powershell -ExecutionPolicy Bypass -File tools\install_desktop_shortcut.ps1
 param([string]$Name = "SOC Debating & MUN")
 

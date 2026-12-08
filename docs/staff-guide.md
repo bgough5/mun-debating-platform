@@ -5,8 +5,8 @@ For teachers helping with debating and Model UN. You don't need to know anything
 ## Before class (the coordinator does this once)
 
 1. On the coordinator's laptop, double-click `start_platform.bat`. A black window opens and prints two web addresses. Leave it open the whole session; closing it stops the platform.
-2. Students use the address that ends in `/join`, for example `http://10.1.2.3:8080/join`, or the personal address on their sign-in card.
-3. Staff open the same address without `/join`, then **Sign in**, choose their name and type their passphrase. The coordinator sets staff passphrases under **People → Staff**.
+2. Students open the address, for example `http://10.1.2.3:8080/`. It opens on The Session's title screen: **Play The Session** starts a game straight away, and **Sign in** (with the code on their card) keeps their progress. The personal address on their sign-in card, or `/join`, signs them in directly.
+3. Staff open the same address and choose **Staff & classes** in the bottom-right corner, choose their name and type their passphrase. Signed-in staff see their Dashboard at that address. The coordinator sets staff passphrases under **People → Staff**.
 
 The laptop and every student laptop must be on the same school Wi-Fi. If students can't reach the address, see "If something goes wrong".
 

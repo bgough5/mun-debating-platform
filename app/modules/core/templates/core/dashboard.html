@@ -1,13 +1,29 @@
 {% extends "base.html" %}
 {% from "_macros.html" import empty_state %}
 {% block content %}
+{# The staff home (8 Dec 2026): three zones. Start something, what's in progress, and The Session. #}
 <h1>{{ icon("home") }} Dashboard</h1>
 {% if actor.is_coordinator and not has_students %}<section class="card accent" aria-labelledby="h-first"><h2 id="h-first">{{ icon("help") }} Getting started</h2>
 <p>Add your students once (first name, last initial if needed, year level), print their sign-in cards, then start an activity.</p>
 <p><a class="button" href="/welcome">{{ icon("next") }} Open the getting-started guide</a></p></section>{% endif %}
-{% if modules.debating or (modules.mun and modules.chair) %}<section class="card accent" aria-labelledby="h-go"><h2 id="h-go">{{ icon("play") }} Start an activity</h2>
+<div class="dash-zones">
+{% if modules.debating or (modules.mun and modules.chair) %}<section class="card accent dash-start" aria-labelledby="h-go"><h2 id="h-go">{{ icon("play") }} Start something</h2>
 <p>Model UN, a class debate, public speaking or your own format: choose it, tick who's here, go.</p>
-<p><a class="button big" href="/start">{{ icon("play") }} Start an activity</a></p></section>{% endif %}
+<p><a class="button big" href="/start">{{ icon("play") }} Start an activity</a></p>
+{% if modules.people %}{% set mine = saved|selectattr('n')|list %}
+  {% if mine %}<h3>Or start with a saved group</h3>
+  <ul class="group-list">{% for g in mine %}<li><a href="/start?group={{ g.id }}">{{ g.name }}</a> <span class="muted">· {{ g.n }} student{{ '' if g.n == 1 else 's' }}</span></li>{% endfor %}</ul>
+  {% else %}<p class="small muted">When you start an activity, you can save the students you ticked as a group, such as “Debating Jr BGO”, to tick them in one go next time.</p>{% endif %}
+  <p class="small"><a href="/people/groups">Groups</a> · <a href="/people/cards">Print sign-in cards</a></p>{% endif %}
+</section>{% endif %}
+{% if modules.chair %}<section class="card dash-session" aria-labelledby="h-session"><h2 id="h-session">{{ icon("committee") }} The Session</h2>
+<p>The Model UN campaign students play on their own, at the club or at home. Students sign in with their code to keep their progress.</p>
+<ul class="dash-links">
+  <li><a href="/session/results">Students' results</a> <span class="muted small">· {{ session_done }} finished session{{ '' if session_done == 1 else 's' }}</span></li>
+  {% if actor.is_coordinator %}<li><a href="/session/accounts">Player accounts</a> <span class="muted small">· sign-ups outside school codes</span></li>{% endif %}
+  <li><a href="/session" hx-boost="false">Play it yourself</a></li>
+</ul></section>{% endif %}
+</div>
 <section class="card" aria-labelledby="h-going"><h2 id="h-going">{{ icon("history") }} In progress</h2>
 {% if going %}
 <p class="small">Everything is saved as you go. <strong>Resume</strong> asks who's here today first; <strong>Open</strong> goes straight in.</p>
@@ -19,11 +35,4 @@
 </table></div>
 {% else %}{{ empty_state("Nothing in progress.", "Start an activity: it stays here until you finish it, so you can pick it up next lesson.", None, None, "history") }}{% endif %}
 </section>
-{% if modules.people %}
-<section class="card" aria-labelledby="h-c"><h2 id="h-c">{{ icon("class") }} Saved groups</h2>
-  {% if saved|selectattr('n')|list %}<ul class="group-list">{% for g in saved if g.n %}<li><a href="/people/groups/{{ g.id }}">{{ g.name }}</a> <span class="muted">· {{ g.n }} student{{ '' if g.n == 1 else 's' }}</span>
-    <a class="button secondary small" href="/start?group={{ g.id }}">Start with this group<span class="visually-hidden">: {{ g.name }}</span></a></li>{% endfor %}</ul>
-  {% else %}<p class="muted">None yet. When you start an activity, you can save the students you ticked as a group, such as “Debating Jr BGO”.</p>{% endif %}
-</section>
-{% endif %}
 {% endblock %}

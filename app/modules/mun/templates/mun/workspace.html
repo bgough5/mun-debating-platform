@@ -15,7 +15,7 @@
   <div class="field"><label for="rst">Resolution status</label><select id="rst" name="status">{% for s_ in ['draft','tabled','passed','failed','withdrawn'] %}<option {% if s_ == res.status %}selected{% endif %}>{{ s_ }}</option>{% endfor %}</select></div>
   <button type="submit" class="secondary">Set status</button></form>
 {% endif %}
-<p class="small muted">Rule: one editor per paragraph. Only the delegation that owns a paragraph (or staff) can edit it; anyone else tables an amendment (decision D-004).</p>
+<p class="small muted">Rule: one editor per paragraph. Only the delegation that owns a paragraph (or staff) can edit it; anyone else tables an amendment.</p>
 <div id="paragraphs" data-live-channel="resolution:{{ res.id }}" hx-get="/mun/resolutions/{{ res.id }}/fragment" hx-trigger="live-update" hx-swap="innerHTML">
 {% include "mun/_paragraphs.html" %}
 </div>

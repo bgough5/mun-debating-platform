@@ -1,10 +1,9 @@
 # South Oakleigh Debating & Model UN platform: the one-click launcher behind the desktop shortcut.
 #
-# Starts the platform if it isn't already running, waits until it answers, then opens two browser windows:
-#   - the staff (facilitator) view, in a normal Edge window;
-#   - the student view, in an InPrivate Edge window, so a student sign-in never replaces the staff one.
+# Starts the platform if it isn't already running, waits until it answers, then opens the front door once (8 Dec 2026):
+# The Session's title screen, with "Staff & classes" in its corner (a signed-in teacher sees their dashboard instead).
 # The platform runs in a minimised black window titled "...close this window to stop it".
-# Clicking the shortcut again while it runs just opens the two windows again.
+# Clicking the shortcut again while it runs just opens the front door again. play_session.bat opens the game alone.
 #
 # Install the shortcut:  powershell -ExecutionPolicy Bypass -File tools\install_desktop_shortcut.ps1
 param([int]$Port = 8080)
@@ -61,7 +60,7 @@ if (-not (Test-Up)) {
     }
 }
 
-# Two windows: staff, and student (private window, separate sign-in).
+# One window: the front door. (Until 8 Dec 2026 this opened a staff window and an InPrivate student window.)
 $edge = @("${env:ProgramFiles(x86)}\Microsoft\Edge\Application\msedge.exe",
           "$env:ProgramFiles\Microsoft\Edge\Application\msedge.exe") | Where-Object { Test-Path $_ } | Select-Object -First 1
 $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
@@ -70,14 +69,8 @@ $chrome = @("$env:ProgramFiles\Google\Chrome\Application\chrome.exe",
 
 if ($edge) {
     Start-Process $edge -ArgumentList "--new-window", "$Base/"
-    Start-Sleep -Milliseconds 800
-    Start-Process $edge -ArgumentList "--inprivate", "$Base/join"
 } elseif ($chrome) {
     Start-Process $chrome -ArgumentList "--new-window", "$Base/"
-    Start-Sleep -Milliseconds 800
-    Start-Process $chrome -ArgumentList "--incognito", "$Base/join"
 } else {
     Start-Process "$Base/"
-    Start-Process "$Base/join"
-    [System.Windows.MessageBox]::Show("Neither Edge nor Chrome was found, so both pages opened in your normal browser. Signing in as a student there will sign the staff account out; use a private window for the student page.", $AppName, "OK", "Warning") | Out-Null
 }
