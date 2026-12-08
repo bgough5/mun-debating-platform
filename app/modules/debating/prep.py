@@ -347,6 +347,9 @@ def speeches_for(conn, student_id: int) -> list[dict]:
     for s in out:
         v = speech_view(conn, s)
         s["words"], s["seconds"] = v["words"], v["seconds"]
+        # Any feedback from a teacher (D-106): an overall comment, a comment on a part, or rubric scores.
+        s["feedback"] = bool(s["staff_comment"] or json.loads(s.get("staff_scores") or "{}") or
+                             one(conn, "SELECT 1 AS x FROM speech_comment WHERE speech_id = ? AND deleted_at IS NULL LIMIT 1", (s["id"],)))
     return out
 
 

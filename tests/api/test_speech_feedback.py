@@ -156,3 +156,11 @@ def test_erasing_a_student_takes_their_drafts_reviews_and_the_comments_on_their_
     assert counts["speech_version"] == 1 and counts["speech_review"] == 1 and counts["speech_comment"] == 1
     for t in ("speech_version", "speech_review", "speech_comment"):
         assert not db_rows(app, f"SELECT id FROM {t} WHERE speech_id = ?", (sid,)), t
+
+
+def test_the_speech_list_flags_any_teacher_feedback(app, coord):
+    c = join_as(app, students(app, 1)[0])
+    sid = new_speech(c, "free", "Flagged", speech="Words.")
+    assert "teacher's feedback" not in c.get("/me/prep").text
+    coord.post(f"/debating/prep/speeches/{sid}/comments", {"section_key": "speech", "body": "Good start."})
+    assert "teacher's feedback" in c.get("/me/prep").text

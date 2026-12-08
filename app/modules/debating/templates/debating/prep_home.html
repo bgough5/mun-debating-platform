@@ -58,7 +58,7 @@
 </section>
 
 <section aria-labelledby="h-speeches"><h2 id="h-speeches">My speeches</h2>
-{% if speeches %}<ul class="plain">{% for s in speeches %}<li><a href="/me/prep/speeches/{{ s.id }}">{{ s.title }}</a> <span class="small muted">· {{ s.words }} words, about {{ s.seconds|mmss }}{% if s.staff_comment %} · teacher's comment{% endif %}</span></li>{% endfor %}</ul>
+{% if speeches %}<ul class="plain">{% for s in speeches %}<li><a href="/me/prep/speeches/{{ s.id }}">{{ s.title }}</a> <span class="small muted">· {{ s.words }} words, about {{ s.seconds|mmss }}{% if s.feedback %} · <strong>teacher's feedback</strong>{% endif %}</span></li>{% endfor %}</ul>
 {% else %}{{ empty_state("No speeches yet.", "Choose a structure above and start writing.", icon_name="speech") }}{% endif %}
 </section>
 
