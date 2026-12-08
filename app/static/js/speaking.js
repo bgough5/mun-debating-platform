@@ -360,7 +360,7 @@
     if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); rehearse(-1); }
   });
 
-  // ---------- teleprompter (D-105): the whole speech scrolls at a speaking pace, read at the gold line ----------
+  // ---------- teleprompter (D-105): the whole speech scrolls at a speaking pace, read between the gold markers ----------
   var TP = null;
   var SIZES = ["1.4rem", "1.8rem", "2.3rem", "2.9rem", "3.6rem"];
   function tpStore(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); } catch (e) { return null; } }

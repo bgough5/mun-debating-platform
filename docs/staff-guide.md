@@ -161,7 +161,7 @@ Their writing saves itself every 30 seconds and when they leave the page. The pa
 **Writing and rehearsing a prepared speech** (D-105, D-106):
 - **A check for each part:** the speech coach's Check tab lists each part of the structure and what it usually has (a hook: a question, a figure or a story; a rebuttal: naming what the other side said). It is advice, and any one will do.
 - **Delivery marks:** students type `/` where they'll pause and `*word*` for a word to stress, or use the two buttons under the title. The marks show when they rehearse, on the teleprompter, on full cue cards and in Word, and never count as words.
-- **Teleprompter:** Rehearse → **Teleprompter** scrolls the whole speech past a gold line at a chosen pace. It can start the timer too, and has a full-screen mode.
+- **Teleprompter:** Rehearse → **Teleprompter** scrolls the whole speech past two gold markers at a chosen pace. It can start the timer too, and has a full-screen mode.
 - **Record yourself:** on Rehearse, students can record a run-through and listen back. The recording stays in the browser and never reaches the platform; they can save it to the laptop. The first time, the browser asks to use the microphone.
 - **After you rehearse:** seven ticks ("I paused after my main points" …) and one goal for next time. You see their latest ticks and goal on their speech.
 - **Drafts:** **Save as a draft** keeps a copy; **Drafts and compare** shows what changed between any two, and they can go back to one. You can read their drafts from their speech.

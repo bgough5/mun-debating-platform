@@ -431,7 +431,7 @@ Ben chose these from a list of suggestions for the speech-writing section (cloud
   - Dot-point cards drop them, because a cut-off mark would confuse.
   - Marks never count as words: a word needs a letter or a digit (`prep.WORD_RE`, the same pattern in `speaking.js` and `coach.js`).
 - **The teleprompter.** Rehearse has two views: one part at a time, and the teleprompter (`?view=prompter`).
-  - The whole speech scrolls past a gold line at a set number of words a minute (130 to start; up and down arrows or −/+ change it).
+  - The whole speech scrolls past two gold markers at a set number of words a minute (130 to start; up and down arrows or −/+ change it).
   - It can start the timer at the same time, and it has a full-screen mode. Space starts and pauses it.
   - The speed and the text size are kept in the browser.
 - **A goal after each rehearsal** (`speech_goal`, migration 0022).
@@ -439,6 +439,7 @@ Ben chose these from a list of suggestions for the speech-writing section (cloud
   - It shows on the speech, when they rehearse it again, and on the teacher's view, until they tick it off. A new goal ticks off the old one.
   - Goals are the student's words, so `erase_student` deletes them.
 - **Word.** "Word document" on the speech (the student's own, or a teacher's view) downloads it with stress in bold and pauses as a gold slash (`exports.speech_docx`). Empty parts are left out.
+- **Screenshots** for review are in `docs/design/img/speech-writing/` (`tools/speech_writing_shots.py`). The teleprompter was checked at 1366×768: the timer becomes a strip so the reading window stays on screen.
 
 ### D-104 The Session: measured medal bands, and a room that moves — Decided (9–10 Nov 2026, Ben)
 

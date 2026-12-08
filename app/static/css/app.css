@@ -175,7 +175,7 @@ form.stack.wide-form { max-width: none; }
 .view-switch a:hover { color: var(--ink); background: var(--panel); }
 .view-switch a[aria-current="page"] { color: var(--maroon); border-bottom-color: var(--maroon); }
 .chip-picks { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
-/* Teleprompter (D-105): light text on dark, read at the gold line a third of the way down */
+/* Teleprompter (D-105): light text on dark, read between the gold markers a third of the way down */
 .prompter { margin: 1rem 0; }
 /* With the teleprompter the timer is a strip, so the speech fits on a laptop screen */
 .timer-strip { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem 1rem; }
