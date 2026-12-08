@@ -27,6 +27,8 @@ PUBLIC = {
     "/privacy": "Privacy notice",
     "/practice-game": "Link to the frozen v2 practice game",
     "/practice-game/solo": "The frozen v2 solo game page",
+    "/club/mun": "The Model UN door: public links to The Session and to sign-in; nothing stored (8 Dec 2026)",
+    "/club/debating": "The Debating door: public, lists what is inside and links to sign-in; nothing stored (8 Dec 2026)",
     "/join": "Students: type your personal sign-in code (throttled)",
     "/play": "Single player: choose a scenario; open to guests, who keep nothing (D-099)",
     "/play/start": "Single player: start a game; a guest's is never stored, a signed-in student's is their own (D-099)",

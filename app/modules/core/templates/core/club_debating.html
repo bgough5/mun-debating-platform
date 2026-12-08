@@ -1,0 +1,15 @@
+{% extends "core/door_base.html" %}
+{% block main %}
+<div class="s-door-grid one">
+  <section class="s-door" aria-labelledby="h-in"><h2 id="h-in">{{ "Your debating page" if student else "Sign in with your code" }}</h2>
+    <p>{% if student %}You are signed in.{% else %}Type the code from your sign-in card. It already knows your name.{% endif %} Inside:</p>
+    <ul class="s-door-list">
+      <li>Write a speech with the speech coach</li>
+      <li>Cue cards for your speeches</li>
+      <li>Debate cases and rebuttals</li>
+      <li>Impromptu and speaking practice, with a timer</li>
+    </ul>
+    <a class="s-btn huge" href="{{ '/me?club=debating' if student else '/join?club=debating' }}" hx-boost="false">{{ "Open my debating page" if student else "Sign in with your code" }}</a></section>
+</div>
+{% endblock %}
+{% block foot %}<a href="/" hx-boost="false">Back to the two doors</a> · {% endblock %}

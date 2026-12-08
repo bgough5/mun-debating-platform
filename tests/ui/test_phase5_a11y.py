@@ -150,7 +150,7 @@ def test_a11y_every_student_page(page, live, session_id):
     page.fill("#code", st["login_code"])                   # a personal sign-in code (D-079)
     page.click("button:has-text('Sign in')")
     page.wait_for_load_state("networkidle")
-    more, visited = _crawl(page, live, "student", ["/me", f"/live/{session_id}", "/me/practice", "/me/ai-practice", "/me/sim"])
+    more, visited = _crawl(page, live, "student", ["/club/choose", "/me?club=debating", "/me", f"/live/{session_id}", "/me/practice", "/me/ai-practice", "/me/sim"])
     failures.update(more)
     _record("student", ["/join", "/join/{code}"] + visited, failures)
     assert failures == {}

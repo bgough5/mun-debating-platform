@@ -14,19 +14,13 @@ def _title_and_h1(text: str):
     return title, h1
 
 
-def test_the_front_door_is_a_game_title_screen(client):
-    r = client.get("/")
-    assert r.status_code == 200
-    t = r.text
+def test_the_front_door_is_two_doors(client):
+    """Superseded the one-screen front door of the morning of 8 Dec: two equal doors (details in test_two_doors.py)."""
+    t = client.get("/").content.decode()
     title, h1 = _title_and_h1(t)
-    assert title == h1 == "The Session"
-    assert 'class="board-body session-body"' in t and 'data-page="title"' in t          # The Session's own look and script
-    # one primary action, and it goes straight to a ready-made first session (no htmx boost into a standalone page)
-    assert t.count("s-btn huge") == 1
-    assert re.search(r'<a class="s-btn huge" id="s-play" href="/session/new\?quick=1" hx-boost="false">Play The Session', t)
-    # the club's ways in, and one quiet staff door
-    assert 'href="/join"' in t and 'href="/session/account"' in t and "data-primer" in t
-    assert re.search(r'<a href="/login"[^>]*>Staff &amp; classes</a>', r.content.decode()) and t.count('href="/login"') == 1
+    assert title == h1 == "Debating & Model UN"
+    assert 'href="/club/mun"' in t and 'href="/club/debating"' in t and "s-btn huge" not in t
+    assert re.search(r'<a href="/login"[^>]*>Staff &amp; classes</a>', t) and t.count('href="/login"') == 1
     # earlier builds' leftovers left the front door
     for gone in ('href="/practice-game"', 'href="/play"', 'href="/me/sim"', "Classic practice game", "Quick vote"):
         assert gone not in t, gone
@@ -67,7 +61,7 @@ def test_a_student_sees_the_session_first_on_their_page(app):
     me = join_as(app, st)
     assert me.get("/", follow_redirects=False).headers["location"] == "/me"
     t = me.get("/me").text
-    assert t.index('class="session-panel"') < t.index("My delegations")
+    assert t.index('class="session-panel"') < t.index("My delegations")          # no club chosen: Model UN leads
     assert 'href="/session/new?quick=1" hx-boost="false"' in t and "Continue" not in t[t.index("session-panel"):t.index("Your class work")]
     from tests.api.test_session import api
     j = api(me, {"do": "new", "pack": "comet_halcyon", "iso3": "FRA", "length": "quick", "difficulty": "easy"}).json()

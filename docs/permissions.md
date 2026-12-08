@@ -23,12 +23,12 @@ student may open a resolution only in their own class's committee, and a ballot 
 
 | Role required | Routes |
 |---|---|
-| Public | 45 |
+| Public | 47 |
 | Signed in (any role, checked per item) | 30 |
-| Students only | 55 |
+| Students only | 56 |
 | Staff and coordinator | 122 |
 | Coordinator only | 45 |
-| **Total** | **297** |
+| **Total** | **300** |
 
 ## Coordinator only
 
@@ -211,6 +211,7 @@ student may open a resolution only in their own class's committee, and a ballot 
 
 | Method | Path |
 |---|---|
+| GET | `/club/choose` |
 | GET | `/live/{sid}` |
 | POST | `/live/{sid}/country` |
 | GET | `/live/{sid}/debrief/{did}` |
@@ -308,6 +309,8 @@ student may open a resolution only in their own class's committee, and a ballot 
 |---|---|---|
 | GET | `/` | Home: signed-out visitors see the sign-in links only |
 | GET | `/accessibility` | Accessibility statement |
+| GET | `/club/debating` | The Debating door: public, lists what is inside and links to sign-in; nothing stored (8 Dec 2026) |
+| GET | `/club/mun` | The Model UN door: public links to The Session and to sign-in; nothing stored (8 Dec 2026) |
 | GET | `/debating/present/{token}` | Projector view of a class debate or speaking round; needs the run's unguessable token |
 | GET | `/debating/present/{token}/f` | Class run projector fragment; needs the token |
 | GET | `/debating/projector/{token}` | Projector view of a debating event; needs the event's unguessable token |

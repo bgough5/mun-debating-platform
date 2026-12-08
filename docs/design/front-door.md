@@ -53,3 +53,30 @@ and the quick-start preset turns "two clicks to the game" into "two clicks to pl
 - `tests/ui/test_front_door_ui.py`: the front door fits 1366×657, 1536×753 and 1920×969 with every way in visible and
   no page scroll, axe-clean at 1366×657; a guest is playing after two clicks and sees the game to continue on return;
   Choose your own keeps the preset choices.
+
+## Two doors and a club chooser (8 Dec 2026, later the same day)
+
+Ben's decision: a Model UN club and a debating club both use the platform; for a debating student the most useful
+thing is speech writing. Students keep ONE account (the personal code) and choose the club after signing in. This
+replaces the one-screen front door above for people who are not signed in; the title screen is still at `/session`.
+
+| Page | What it is |
+|---|---|
+| `/` (not signed in) | Two equal tiles, **Model UN** and **Debating**, shown every time (nothing remembered). **Staff & classes**, Accessibility and Privacy in the corner. Staff still land on the Dashboard |
+| `/club/mun` (public) | **Play The Session** (`/session/new?quick=1`, guest or signed in; a smaller link to the title screen `/session`) and **Class Model UN** (sign in with a code, then your page in Model UN mode) |
+| `/club/debating` (public) | **Sign in with your code**, with what is inside listed: speech coach, cue cards, cases and rebuttals, impromptu and speaking practice (all under `/me/prep` and `/me/practice`) |
+| `/club/choose` (student) | "Which club today?": two tiles to `/me?club=mun` and `/me?club=debating` |
+| `/me?club=debating` | Leads with **Write a speech** (Prep and practise, timed practice), then the Debating card, then Model UN below |
+| `/me?club=mun` | The Session and class work first (as before), the Debating card below |
+
+How the club travels: the doors link to `/join?club=<club>`; the sign-in form carries it as a hidden field, and
+`/s/<code>?club=<club>` works too. A valid club (only `mun` or `debating`) sends the student straight to `/me?club=<club>`;
+signing in with no club goes to `/club/choose`. `/me?club=` also remembers the choice in a 12-hour HttpOnly cookie
+(`soc_club`) so `/me` without the parameter keeps the mode; sign-in without a club clears it. Anything else in
+`club` is ignored (`student_routes.clean_club`), and it is never used as a redirect target. With no club chosen
+`/me` is the Model UN layout plus a "Choose a club" link; a "Switch to ..." link is always on the page.
+
+Cost: from the front door a guest now needs three clicks to be playing The Session (door, Play, Take your seat)
+rather than two. The look is The Session's (stage, banner, buttons) until the theme is redone.
+
+Checks: `tests/api/test_two_doors.py`, `tests/api/test_front_door.py`, `tests/ui/test_front_door_ui.py`.

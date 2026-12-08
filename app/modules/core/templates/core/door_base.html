@@ -1,0 +1,21 @@
+{% from "sim/_session_head.html" import head, emblem %}{{ head(title) }}
+{# The front door's pages (8 Dec 2026): the two doors, each club's home and the club chooser. They wear The Session's
+   look (its stage, banner and buttons) until the theme is redone; styles are `.s-door*` at the end of session.css. #}
+<body class="board-body session-body" data-page="doors">
+<a class="skip" href="#main">Skip to the doors</a>
+<div id="b-stage" class="b-stage s-stage">
+  <div class="b-lamp" aria-hidden="true"></div>
+  <header class="b-top">
+    {{ emblem() }}
+    <div class="b-titles">
+      <p class="b-kicker">{{ kicker }}</p>
+      <h1 class="b-committee" id="b-committee">{{ title }}</h1>
+      <p class="b-ribbon"><span class="b-ribbon-text">{{ ribbon }}</span></p>
+    </div>
+  </header>
+  <main class="s-door-main" id="main" tabindex="-1">{% block main %}{% endblock %}</main>
+  <footer class="b-bottom s-title-foot">
+    <p class="s-doors">{% block foot %}{% endblock %}<a href="/accessibility">Accessibility</a> · <a href="/privacy">Privacy</a></p></footer>
+</div>
+</body>
+</html>

@@ -18,8 +18,8 @@ def q(live, sql, params=()):
 def join(page, live, student_id):
     """Sign in as the student with their own link, as on their sign-in card (D-079)."""
     code = q(live, "SELECT login_code FROM student WHERE id = ?", (student_id,))[0]["login_code"]
-    page.goto(live.url + f"/s/{code}")
-    page.wait_for_url(re.compile(r"/me$"))
+    page.goto(live.url + f"/s/{code}?club=mun")
+    page.wait_for_url(re.compile(r"/me\?club=mun$"))
 
 
 def ga_member(live, n=0):

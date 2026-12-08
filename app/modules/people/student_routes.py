@@ -22,12 +22,30 @@ from app.web.templating import render
 router = APIRouter()
 
 
+CLUB_COOKIE = "soc_club"
+CLUBS = ("mun", "debating")
+
+
+def clean_club(value) -> str | None:
+    """A club name from a link, a form or the cookie: only the two known clubs; anything else is ignored."""
+    return value if isinstance(value, str) and value in CLUBS else None
+
+
+def _remember_club(resp, club: str | None):
+    """The club a student chose today, kept in their browser. Server-side it only picks which tools lead on /me."""
+    if club:
+        resp.set_cookie(CLUB_COOKIE, club, httponly=True, samesite="lax", max_age=60 * 60 * 12)
+    else:
+        resp.delete_cookie(CLUB_COOKIE)
+    return resp
+
+
 def _set_session(resp, token: str):
     resp.set_cookie(SESSION_COOKIE, token, httponly=True, samesite="lax", max_age=60 * 60 * 24 * 120)
     return resp
 
 
-def _sign_in(request: Request, raw: str):
+def _sign_in(request: Request, raw: str, club: str | None = None):
     key = "join:" + (request.client.host if request.client else "anon")
     wait = join_throttle.check(key)
     if wait:
@@ -48,31 +66,45 @@ def _sign_in(request: Request, raw: str):
                                                     "student", str(st["id"]), "signed_in", f"class:{st['class_id']}", new_token()[:12]))
         conn.commit()
     request.app.state.hub.publish({f"class:{st['class_id']}"}, 0)
-    return _set_session(redirect("/me", f"Welcome, {st['first_name']}."), token)
+    club = clean_club(club)                      # a club chosen at a door goes straight to its page; otherwise ask
+    resp = redirect(f"/me?club={club}" if club else "/club/choose", f"Welcome, {st['first_name']}.")
+    return _remember_club(_set_session(resp, token), club)
 
 
 @router.get("/join")
 def join_form(request: Request):
     s = request.state.session
     if s and s.kind == "student":
-        return RedirectResponse("/me", status_code=303)
-    return render(request, "people/join.html", {"title": "Sign in"})
+        club = clean_club(request.query_params.get("club"))
+        return RedirectResponse(f"/me?club={club}" if club else "/me", status_code=303)
+    return render(request, "people/join.html", {"title": "Sign in", "club": clean_club(request.query_params.get("club"))})
 
 
 @router.post("/join")
 def join_code(request: Request, form=Depends(form_data)):
-    return _sign_in(request, form.get("code") or "")
+    return _sign_in(request, form.get("code") or "", form.get("club") or request.query_params.get("club"))
 
 
 @router.get("/s/{code}")
 def join_link(request: Request, code: str):
     """A student's own link, printed on their card: opening it signs them in."""
-    return _sign_in(request, code)
+    return _sign_in(request, code, request.query_params.get("club"))
+
+
+@router.get("/club/choose")
+def club_choose(request: Request, sess=Depends(require_student)):
+    """After sign-in: Model UN or Debating today? Two big tiles."""
+    with request.app.state.db.read() as conn:
+        name = scalar(conn, "SELECT first_name FROM student WHERE id = ?", (sess.actor.id,)) or "you"
+    return render(request, "core/club_choose.html", {"title": "Which club today?", "kicker": "South Oakleigh College",
+                                                     "ribbon": f"Welcome, {name}. Pick one; you can switch any time.", "name": name})
 
 
 @router.get("/me")
 def me(request: Request, sess=Depends(require_student)):
     sid = sess.actor.id
+    asked = clean_club(request.query_params.get("club"))
+    club = asked or clean_club(request.cookies.get(CLUB_COOKIE))
     with request.app.state.db.read() as conn:
         st = one(conn, "SELECT st.*, c.name AS class_name FROM student st JOIN class c ON c.id = st.class_id WHERE st.id = ?", (sid,))
         dels = rows(conn, "SELECT d.id AS delegation_id, d.iso3, c.name AS country, c.flag_svg, cm.id AS committee_id, cm.name AS committee, "
@@ -101,5 +133,6 @@ def me(request: Request, sess=Depends(require_student)):
             extra.update(student_summary(conn, sid))
         except ImportError:
             pass
-    return render(request, "people/me.html", {"title": f"Hi {st['first_name']}", "st": st, "dels": dels, "class_live": class_live, "tasks": tasks,
+    resp = render(request, "people/me.html", {"title": f"Hi {st['first_name']}", "club": club, "st": st, "dels": dels, "class_live": class_live, "tasks": tasks,
                                               "resolutions": resolutions, "path": path, **extra})
+    return _remember_club(resp, club) if asked else resp

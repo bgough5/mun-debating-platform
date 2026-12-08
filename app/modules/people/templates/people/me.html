@@ -10,6 +10,7 @@
   {% for l in class_live if l.id not in (lives|map(attribute='live')|list) %}<li><a class="button" href="/live/{{ l.id }}">Join {{ l.name }}</a></li>{% endfor %}</ul>
 </section>{% endif %}
 </div>
+{% macro mun_block() %}
 {% if modules.chair %}
 <section class="session-panel" aria-labelledby="h-session">
   <div><p class="eyebrow">Model UN · a campaign for one</p><h2 id="h-session">The Session</h2>
@@ -46,6 +47,27 @@
     <li><a href="/practice-game">Classic Whip Count</a>: the original practice game, kept as it was.</li></ul>
 </section>
 {% endif %}
+{% endmacro %}
+{% macro deb_block() %}
+{% if club == "debating" and modules.debating %}
+<section class="session-panel" aria-labelledby="h-speech">
+  <div><p class="eyebrow">Debating</p><h2 id="h-speech">Write a speech</h2>
+    <p>Plan it in boxes, get tips from the speech coach as you write, then rehearse it and print cue cards. It stays your own words.</p>
+    <p class="actions"><a class="button big" href="/me/prep">{{ icon("practice") }} Prep and practise</a>
+      <a class="button secondary" href="/me/practice">Timed speaking practice</a></p></div>
+</section>
+{% endif %}
 {% if debating is defined %}{% include "debating/_me.html" ignore missing %}{% endif %}
+{% endmacro %}
+{% if club %}<p class="club-switch muted">You are in <strong>{{ "Debating" if club == "debating" else "Model UN" }}</strong> today. <a href="/me?club={{ "mun" if club == "debating" else "debating" }}">Switch to {{ "Model UN" if club == "debating" else "Debating" }}</a></p>
+{% else %}<p class="club-switch muted"><a href="/club/choose">Choose a club</a>: Model UN or Debating.</p>{% endif %}
+{% if club == "debating" %}
+{{ deb_block() }}
+<h2 class="me-class">Model UN <span class="muted small">· {{ st.class_name }}</span></h2>
+{{ mun_block() }}
+{% else %}
+{{ mun_block() }}
+{{ deb_block() }}
+{% endif %}
 {% include "people/_pathway.html" %}
 {% endblock %}

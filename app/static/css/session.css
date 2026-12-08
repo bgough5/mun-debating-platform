@@ -1698,3 +1698,19 @@
   .s-stage .s-menu .s-menu-more .s-btn { padding: 7px 12px; }
 }
 .s-stage .s-menu-more > :last-child:nth-child(odd) { grid-column: 1 / -1; }
+
+/* ---------- the front door's pages: the two doors, club homes, club chooser (8 Dec 2026) ---------- */
+.s-stage .s-door-main { position: relative; z-index: 2; padding: 26px 70px 10px; max-width: none; margin: 0; }
+.s-stage .s-door-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 40px; }
+.s-stage .s-door-grid.one { grid-template-columns: minmax(0, 900px); }
+.s-stage .s-door { display: grid; align-content: start; gap: 14px; justify-items: start; min-height: 300px; padding: 30px 38px; color: var(--ink);
+  text-decoration: none; border: 1px solid var(--parchment-dk); background: linear-gradient(180deg, var(--parchment), var(--parchment-dk));
+  box-shadow: 0 2px 0 var(--walnut-dk), 8px 12px 0 rgb(0 0 0 / 30%); transition: transform .12s ease, box-shadow .12s ease; }
+.s-stage a.s-door:hover, .s-stage a.s-door:focus-visible { transform: translate(-2px, -2px); box-shadow: 0 2px 0 var(--walnut-dk), 11px 15px 0 rgb(0 0 0 / 30%); color: var(--ink); }
+.s-stage a.s-door:focus-visible { outline: 3px solid var(--un-blue-lt); outline-offset: 3px; }
+.s-stage .s-door h2 { font-family: var(--serif); font-size: 52px; line-height: 1; margin: 0; color: var(--maroon); letter-spacing: .03em; }
+.s-stage .s-door p { font-size: 23px; line-height: 1.45; margin: 0; }
+.s-stage .s-door-go { font-family: var(--serif); font-size: 22px; letter-spacing: .08em; text-transform: uppercase; color: var(--walnut-dk); }
+.s-stage .s-door-more { font-size: 19px; color: var(--maroon); }
+.s-stage .s-door-list { margin: 0; padding-left: 1.3em; font-size: 22px; line-height: 1.5; }
+.s-stage .s-door .s-btn.huge { font-size: 24px; }

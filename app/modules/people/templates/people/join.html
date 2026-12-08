@@ -4,7 +4,7 @@
 <div class="signin">
 <h1>{{ icon("join") }} Sign in</h1>
 <p class="lede">Type the code from your sign-in card. It already knows your name.</p>
-<form method="post" action="/join" class="stack">{{ hidden_csrf(csrf) }}
+<form method="post" action="/join" class="stack">{{ hidden_csrf(csrf) }}{% if club %}<input type="hidden" name="club" value="{{ club }}">{% endif %}
   <div class="field"><label for="code">Your code <span class="hint">Six letters and numbers, under your name on the card</span></label>
     <input id="code" type="text" name="code" autocomplete="off" autocapitalize="characters" spellcheck="false" required maxlength="40"
            class="code-input" placeholder="K7Q-M2X" autofocus></div>

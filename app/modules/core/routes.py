@@ -24,6 +24,24 @@ def _set_session(resp, token: str):
     return resp
 
 
+def _club_page(request: Request, kind: str):
+    """A club's own home: public, nothing stored. A signed-in student's button goes straight to their page in that club."""
+    sess = request.state.session
+    return render(request, f"core/club_{kind}.html", {
+        "title": "Model UN" if kind == "mun" else "Debating", "student": bool(sess and sess.kind == "student"),
+        "kicker": "South Oakleigh College", "ribbon": "The Session, and your class committee" if kind == "mun" else "Write it, rehearse it, say it"})
+
+
+@router.get("/club/mun")
+def club_mun(request: Request):
+    return _club_page(request, "mun")
+
+
+@router.get("/club/debating")
+def club_debating(request: Request):
+    return _club_page(request, "debating")
+
+
 @router.get("/")
 def home(request: Request):
     s = request.app.state.settings
@@ -33,9 +51,9 @@ def home(request: Request):
     if sess and sess.kind == "student":
         return RedirectResponse("/me", status_code=303)
     if not sess:
-        if request.app.state.settings.module_on("chair"):     # the front door is The Session's title screen (8 Dec 2026)
-            from app.modules.sim.session_routes import title_page
-            return title_page(request, front=True)
+        if request.app.state.settings.module_on("chair"):     # the front door: two doors, Model UN and Debating (8 Dec 2026)
+            return render(request, "core/doors.html", {"title": "Debating & Model UN", "kicker": "South Oakleigh College",
+                                                       "ribbon": "Which club are you here for?"})
         return render(request, "core/landing.html", {"title": "South Oakleigh Debating & Model UN"})
     db = request.app.state.db
     st = request.app.state.settings
