@@ -200,7 +200,7 @@ def profile(cards: list[dict], records: list[dict], everything_open: bool = Fals
     ladder, open_next = [], True
     for i, c in enumerate(cards):
         locked = not (everything_open or open_next)
-        ladder.append({"code": c["code"], "title": c["title"], "level_name": c["level_name"], "best": best_pack.get(c["code"], 0),
+        ladder.append({"code": c["code"], "title": c["title"], "level_name": c["level_name"], "best": best_pack.get(c["code"], 0), "won": unlock.get(c["code"], 0) >= 3,
                        "medal": E.GRADES[best_pack.get(c["code"], 0)], "locked": locked,
                        "needs": cards[i - 1]["title"] if locked and i else None})
         open_next = unlock.get(c["code"], 0) >= 3 and not locked
@@ -228,6 +228,15 @@ def profile(cards: list[dict], records: list[dict], everything_open: bool = Fals
             "countries": sorted(({"iso3": k, "name": names[k], "best": v, "medal": E.GRADES[v]} for k, v in best_iso.items()),
                                 key=lambda x: (-x["best"], x["name"])),
             "paths": [{"code": k, "name": p["name"], "best": best_path.get(k, 0), "medal": E.GRADES[best_path.get(k, 0)]} for k, p in K.PATHS.items()]}
+
+
+def quick_pick(prof: dict) -> tuple[str | None, str]:
+    """Where "Play The Session" starts (8 Dec 2026): the first open scenario with no gold yet on Standard or Hard (the last
+    open one when all are won), so a new player gets the Beginner scenario. Rivals step up to Standard after any gold.
+    The browser's copy for guests is `quickPick` in session-profile.js: keep them the same."""
+    open_ = [x for x in prof["scenarios"] if not x["locked"]]
+    pick = next((x for x in open_ if not x["won"]), open_[-1] if open_ else None)
+    return (pick["code"] if pick else None), ("standard" if prof["medals"]["Gold"] else "easy")
 
 
 def student_profile(conn, student_id: int, everything_open: bool = False) -> dict:

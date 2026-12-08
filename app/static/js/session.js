@@ -197,9 +197,15 @@
     // Play The Session from the front door (8 Dec 2026): a first session chosen for the player, opened on the briefing
     var qb = document.body.dataset;
     if (qb.quickPack) {
-      choice.pack = qb.quickPack; choice.iso3 = qb.quickIso3; choice.length = "quick"; choice.difficulty = "easy";
-      labels.pack = qb.quickPackLabel; labels.iso3 = qb.quickCountry; labels.length = "Quick"; labels.difficulty = "Easy";
-      [["pack", choice.pack], ["length", "quick"], ["difficulty", "easy"]].forEach(function (kv) {
+      var q = { pack: qb.quickPack, label: qb.quickPackLabel, iso3: qb.quickIso3, country: qb.quickCountry, difficulty: qb.quickDifficulty || "easy" };
+      var gj = $("s-quick-guest");        // a guest's record is in this browser: choose from it (the same rule as store.quick_pick)
+      if (gj && window.socSession.quickPick && qb.staff !== "yes") {
+        var gp = window.socSession.quickPick(JSON.parse(gj.textContent));
+        if (gp) q = { pack: gp.seat.pack, label: gp.seat.pack_title, iso3: gp.seat.iso3, country: gp.seat.country, difficulty: gp.difficulty };
+      }
+      choice.pack = q.pack; choice.iso3 = q.iso3; choice.length = "quick"; choice.difficulty = q.difficulty;
+      labels.pack = q.label; labels.iso3 = q.country; labels.length = "Quick"; labels.difficulty = q.difficulty === "standard" ? "Standard" : "Easy";
+      [["pack", choice.pack], ["length", "quick"], ["difficulty", q.difficulty]].forEach(function (kv) {
         document.querySelectorAll('[data-pick="' + kv[0] + '"]').forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-value") === kv[1])); });
       });
       moved = false; show(6);
