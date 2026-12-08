@@ -86,7 +86,7 @@ def title_page(request: Request, front: bool = False):
 
 @router.get("/session/new")
 def session_new(request: Request):
-    cards, me = S.scenario_cards(), _owner(request)
+    cards, me, prof = S.scenario_cards(), _owner(request), None
     approaches = [{"code": c, "name": a["name"], "what": a["what"], "needs": a["needs"], "locked": False} for c, a in K.APPROACHES.items()]
     if me:                                                   # a signed-in player's scenarios and approaches open with medals (8 Nov)
         with request.app.state.db.read() as conn:
@@ -94,26 +94,31 @@ def session_new(request: Request):
         locks = {x["code"]: x for x in prof["scenarios"]}
         cards = [{**c, "locked": locks[c["code"]]["locked"], "needs": locks[c["code"]]["needs"]} for c in cards]
         approaches = prof["approaches"]
-    quick = _quick_start(request, cards) if request.query_params.get("quick") else None
+    quick = _quick_start(request, cards, prof, bool(me)) if request.query_params.get("quick") else None
     return render(request, "sim/session_new.html", {"title": "New session", "scenarios": cards, "approaches": approaches,
                                                     "quick": quick, **_common(request)})
 
 
-def _quick_start(request: Request, cards: list[dict]) -> dict | None:
+def _quick_start(request: Request, cards: list[dict], prof: dict | None, signed_in: bool) -> dict | None:
     """Play The Session from the front door (8 Dec 2026): a short first session, chosen for the player, so the setup
     opens on the briefing and one click takes the seat. The first open scenario (Beginner first), the seat with the
-    most delegations that share its main aim, Quick length, Easy rivals. Every choice can still be changed (Back)."""
-    card = next((c for c in cards if not c.get("locked")), None)
-    if not card:
-        return None
+    most delegations that share its main aim, Quick length. A signed-in player starts on their next open scenario with
+    no Standard or Hard gold yet, and Standard rivals once they have any gold (`S.quick_pick`); anyone else gets the
+    first scenario and Easy rivals, plus every scenario's seat in `guest`, so that `quickPick` in session-profile.js
+    can choose from the record kept in the browser. Every choice can still be changed (Choose your own)."""
+    code, diff = S.quick_pick(prof) if prof else (cards[0]["code"] if cards else None, "easy")
+    chosen = {}
     db = request.app.state.db
     with db.read() as conn:
         with S.LOCK:
-            seats = S.country_choices(S.scenario(db, conn, card["code"]))
-    if not seats:
+            for card in cards if not signed_in else [c for c in cards if c["code"] == code]:
+                seats = S.country_choices(S.scenario(db, conn, card["code"]))
+                if seats:
+                    seat = max(seats, key=lambda x: (x["allies"], not x["veto"]))       # the first such seat, A to Z
+                    chosen[card["code"]] = {"pack": card["code"], "pack_title": card["title"], "iso3": seat["iso3"], "country": seat["name"]}
+    if code not in chosen:
         return None
-    seat = max(seats, key=lambda x: (x["allies"], not x["veto"]))           # the first such seat, A to Z
-    return {"pack": card["code"], "pack_title": card["title"], "iso3": seat["iso3"], "country": seat["name"]}
+    return {**chosen[code], "difficulty": diff, "guest": None if signed_in else list(chosen.values())}
 
 
 @router.get("/session/profile")

@@ -255,3 +255,34 @@ def test_scenarios_open_in_order_and_the_record(app):
     assert rec.status_code == 200 and "Your record" in rec.text and '"locked": true' in rec.text
     g = guest(app).get("/session/profile")
     assert g.status_code == 200 and '"profile": null' in g.text                    # a guest's record is in their browser
+
+
+def test_play_starts_on_the_next_scenario_for_a_returning_player(app):
+    """8 Dec 2026: a new player quick-starts on the Beginner scenario with Easy rivals; with a gold on Standard they
+    start on the next open scenario with Standard rivals. A guest's record is in the browser, so the page carries every seat."""
+    from app.modules.sim.campaign import store as S
+    cards = S.scenario_cards()
+    first, second = cards[0]["code"], cards[1]["code"]
+    assert S.quick_pick(S.profile(cards, [])) == (first, "easy")
+
+    def rec(pack, d, gold):
+        return {"pack": pack, "iso3": "NZL", "country": "New Zealand", "path": "mandate", "difficulty": d,
+                "result": {"paths": {"mandate": 3 if gold else 1}, "passed": True}}
+    assert S.quick_pick(S.profile(cards, [rec(first, "easy", True)])) == (first, "standard")      # Easy gold doesn't open the next
+    assert S.quick_pick(S.profile(cards, [rec(first, "standard", True)])) == (second, "standard")
+    assert S.quick_pick(S.profile(cards, [rec(first, "standard", False)])) == (first, "easy")
+    assert S.quick_pick(S.profile(cards, [rec(c["code"], "hard", True) for c in cards]))[0] == cards[-1]["code"]   # all won: the last
+    st = db_one(app, "SELECT id FROM student WHERE active = 1 ORDER BY id LIMIT 1")["id"]
+    a = join_as(app, st)
+    page = a.get("/session/new?quick=1").text
+    assert f'data-quick-pack="{first}"' in page and 'data-quick-difficulty="easy"' in page and "s-quick-guest" not in page
+    state = {"phase": "done", "result": {"paths": {"mandate": 3}, "passed": True}}
+    with app.state.db.write(SYSTEM) as w:
+        w.conn.execute("INSERT INTO campaign_save (student_id, pack, iso3, length, difficulty, path, phase, grade, state_json, created_at, updated_at)"
+                       " VALUES (?, ?, 'NZL', 'quick', 'standard', 'mandate', 'done', 3, ?, '2026-12-08', '2026-12-08')",
+                       (st, first, json.dumps(state)))
+    page = a.get("/session/new?quick=1").text
+    assert f'data-quick-pack="{second}"' in page and 'data-quick-difficulty="standard"' in page and "Choose your own" in page
+    g = guest(app).get("/session/new?quick=1").text                          # a guest: the Beginner scenario, and every scenario's seat
+    assert f'data-quick-pack="{first}"' in g and 'data-quick-difficulty="easy"' in g
+    assert "s-quick-guest" in g and second in g.split("s-quick-guest", 1)[1].split("</script>")[0]

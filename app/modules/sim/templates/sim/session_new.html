@@ -1,7 +1,8 @@
 {% from "sim/_session_head.html" import head, emblem, settings_panel %}{{ head(title) }}
 {# Setting up a session (D-101): six steps, one at a time. session.js keeps the choices and starts the game. #}
 <body class="board-body session-body" data-page="new" data-signed-in="{{ 'yes' if signed_in else 'no' }}" data-staff="{{ 'yes' if staff else 'no' }}"{% if quick %}
-      data-quick-pack="{{ quick.pack }}" data-quick-pack-label="{{ quick.pack_title }}" data-quick-iso3="{{ quick.iso3 }}" data-quick-country="{{ quick.country }}"{% endif %}>
+      data-quick-pack="{{ quick.pack }}" data-quick-pack-label="{{ quick.pack_title }}" data-quick-iso3="{{ quick.iso3 }}" data-quick-country="{{ quick.country }}" data-quick-difficulty="{{ quick.difficulty }}"{% endif %}>
+{% if quick and quick.guest %}<script type="application/json" id="s-quick-guest">{{ quick.guest|tojson }}</script>{% endif %}
 <a class="skip" href="#main">Skip to the setup</a>
 <div id="b-stage" class="b-stage s-stage">
   <div class="b-lamp" aria-hidden="true"></div>
@@ -89,7 +90,7 @@
         <p class="s-sub">Your secret instructions from your capital are revealed when the session opens.
           {% if not signed_in %}As a guest, the session is kept on this laptop only: nothing about you goes to the school's server.{% endif %}</p>
       </div>
-      {% if quick %}<p class="s-sub">Chosen for you, for a short first session: the seat with the most friends, Quick length and Easy rivals.
+      {% if quick %}<p class="s-sub">Chosen for you, for a short first session: the seat with the most friends, Quick length and {{ quick.difficulty|capitalize }} rivals{% if quick.difficulty == "standard" %}, on your next scenario{% endif %}.
         Change anything with Choose your own.</p>{% endif %}
       <div class="s-nav">{% if quick %}<button type="button" class="s-btn ghost" data-restart>Choose your own</button>{% else %}<button type="button" class="s-btn ghost" data-back>Back</button>{% endif %}
         <button type="button" class="s-btn huge" id="s-begin">Take your seat</button></div>

@@ -5,6 +5,18 @@
 (function () {
   "use strict";
   window.socSession = window.socSession || {};
+  // Where "Play The Session" starts for a guest: the same rule as store.quick_pick (first open scenario with no Standard or
+  // Hard gold yet, the last open one if all are won; Standard rivals after any gold). `picks` are the page's quick seats.
+  window.socSession.quickPick = function (picks) {
+    var cards = picks.map(function (p) { return { code: p.pack, title: p.pack_title }; });
+    var prof = profile(cards, load(), false), un = {};
+    load().forEach(function (r) { if (r.result && STD[r.difficulty] && best(r.result) >= 3) un[r.pack] = true; });
+    var open = prof.scenarios.filter(function (s) { return !s.locked; });
+    var pick = open.filter(function (s) { return !un[s.code]; })[0] || open[open.length - 1];
+    var seat = picks.filter(function (p) { return pick && p.pack === pick.code; })[0];
+    return seat ? { seat: seat, difficulty: prof.medals.Gold ? "standard" : "easy" } : null;
+  };
+
   var KEY = "soc-session-record", AKEY = "soc-session-avatar", GRADES = ["No medal", "Bronze", "Silver", "Gold"];
   var STD = { standard: true, hard: true };
   function load() { try { return JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { return []; } }
