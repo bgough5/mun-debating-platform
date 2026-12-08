@@ -15,7 +15,7 @@ from app.util import now_iso
 SEED_DIR = Path(__file__).resolve().parent / "seed"
 PACK_FILE = SEED_DIR / "legacy_pack_climate2026.json"
 PACK_TOPIC = "climate2026"
-UNSOURCED = "model estimate, unsourced (v2 pack, HANDOVER.md §12)"
+UNSOURCED = "model estimate, unsourced"
 
 # v2 pack country names -> ISO-3
 PACK_ISO3 = {
@@ -237,7 +237,7 @@ def seed_content_updates(conn: sqlite3.Connection) -> None:
 def _seed_pack(conn, pack):
     cur = conn.execute("INSERT INTO topic (code, name, notes) VALUES (?,?,?)",
                        (PACK_TOPIC, pack["meta"]["title"],
-                        "Carried over from the v2 pack. Every value is a model estimate, unsourced (spec §11)."))
+                        "A practice climate pack. Every value is a model estimate, unsourced."))
     topic_id = cur.lastrowid
     tag_ids = {}
     for code, label in pack["tags"].items():
