@@ -162,7 +162,22 @@ The same 90-minute soak, run from a frozen copy of the speech-writing branch in 
 
 - **Memory:** target met, just: +9.8 MB between minute 10 and minute 70 (target <10 MB), and flat from minute 40 to the end.
 - **Latency:** p95 1.11 s over the run (p50 0.52 s, p99 1.30 s, max 1.88 s), above the 1 s target; it rises about 0.15 s an hour, as in Phase 7. A browser test overlapped about one minute of minute 5.
-- **Measured against Phase 7 on the same machine:** a 10-minute run of the `phase-7-complete` code under the same load gave p95 0.60 s (p50 0.29 s) against 0.87 s (p50 0.40 s) for the current code in its first 10 minutes. The server's median for a live fragment under load went from 256 to 366 ms, and for a Chair's motion POST from 156 to 415 ms. So the slowdown is in the code added since Phase 7, not the machine. The speech-writing work does not touch the live path. Which change costs the time was not established: a quiet server answers a repeated fragment in about 2 ms on both versions (it is cached), so the cost is in the first render after each change. Next step: time the first render after a change, version by version (a bisect from `phase-7-complete` to `main`).
+- **Measured against Phase 7 on the same machine** (same load test and client mix, nothing else running). Repeat runs of the same code moved p95 by about 0.1 s (Phase 7: 0.60 s and 0.69 s), so p95 alone can't place the change. p50 held steady between repeats:
+
+  | Code | p50 (s) | p95 (s) |
+  |---|---|---|
+  | `phase-7-complete` (27 Oct) | 0.29, 0.31 | 0.60, 0.69 |
+  | `d8dd3e2` (30 Oct, before the live room) | 0.30 | 0.56 |
+  | `fb4c664` (30 Oct, live room and world map, D-089/D-090) | 0.36 | 0.64 |
+  | `12ad0fd` (30 Oct, the board, D-092) | 0.35 | 0.74 |
+  | `7a0649c` (2 Nov) | 0.35 | 0.69 |
+  | `18e4b93` (5 Nov) | 0.38 | 0.72 |
+  | `8df8c87` (9 Nov) | 0.38 | 0.79 |
+  | `d631d05` (11 Nov) | 0.37 | 0.71 |
+  | This branch (8 Dec) | 0.39, 0.40 | 0.72, 0.77 |
+
+  3-minute runs, except the first Phase 7 figures (first 10 minutes of a 10-minute run). The step is at the live room (about +0.06 s p50), then a smaller creep through November.
+- **Why, measured in-process** (one student's live fragment on a database left by a 1-minute load test): Phase 7 takes 2.2 ms a request and the shared view 0.6 ms; today takes 3.0 ms and 1.7 ms. The student fragment grew from 4.4 KB to 12.8 KB (the live room's placards, news and effect markers, the stage tracker, My country, contributions). The shared view is built once per change and cached, so the extra 1.1 ms there is cheap. About 0.8 ms more for each of 30 clients is what adds up: they all re-fetch at once and queue in one Python process, so about 35% more work per request shows as about 30% more latency. No single change is to blame. The ways to win it back are smaller student fragments (send only the part that changed) or fewer re-fetches per change. That is work on the class Model UN flow, so it is for Ben to decide.
 - This matters for a live class committee of about 30, not for The Session (solo, no live channel).
 
 ### Item 2 in detail
