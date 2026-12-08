@@ -22,7 +22,7 @@ def test_speech_autosaves_and_becomes_cue_cards(page, live):
     box.fill("Firstly, I believe that homework should be optional. Students learn best when they choose.\n\n"
              "Finally, rest matters as much as study.")
     page.evaluate("window.socAutosaveNow()")
-    page.wait_for_selector("[data-autosave-status]:has-text('Saved automatically')")
+    page.wait_for_selector("[data-autosave-status]:has-text('Saved at')")
     page.reload()
     assert "Students learn best when they choose." in page.locator("textarea[name=sec_speech]").input_value()
     page.click("a:has-text('Cue cards: dot points')")
@@ -43,3 +43,25 @@ def test_speech_autosaves_and_becomes_cue_cards(page, live):
         page.keyboard.press("ArrowRight")
         assert page.inner_text("[data-card-pos]").startswith("Card 2 of")
     assert not axe(page, "cue_cards_rehearse")
+
+
+def test_typing_then_leaving_straight_away_keeps_the_text(page, live):
+    """Autosave fires shortly after typing stops and when the page is left; the status always says where it stands."""
+    sid = q(live, "SELECT id FROM student WHERE active = 1 ORDER BY id DESC LIMIT 1")[0]["id"]
+    join(page, live, sid)
+    page.goto(live.url + "/me/prep")
+    page.check("input[name=template_code][value=free]")
+    page.fill("#stt", "Quick leaver")
+    page.click("button:has-text('Start writing')")
+    page.wait_for_url(re.compile(r"/me/prep/speeches/\d+$"), wait_until="commit")
+    speech_url = page.url
+    status = page.locator("[data-autosave-status]")
+    status.wait_for()
+    assert "No changes yet" in status.inner_text()
+    page.locator("textarea[name=sec_speech]").fill("Typed and gone within two seconds.")
+    assert "Not saved yet" in status.inner_text()
+    page.wait_for_selector("[data-autosave-status]:has-text('Saved at')", timeout=6000)   # debounce, no manual save
+    page.locator("textarea[name=sec_speech]").fill("Typed and gone within two seconds. Plus a last line.")
+    page.goto(live.url + "/me/prep")                       # leave straight away
+    page.goto(speech_url)
+    assert "Plus a last line." in page.locator("textarea[name=sec_speech]").input_value()
