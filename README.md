@@ -571,6 +571,7 @@ Additional project documentation is available in the `docs/` directory.
 | `docs/permissions.md` | Permissions and access controls |
 | `docs/backup-restore.md` | Backup and recovery procedures |
 | `docs/pilot-checklist.md` | Deployment and operational readiness |
+| `docs/club-run-sheet.md` | Running the lunchtime club with The Session (Term 1, 2027) |
 | `docs/design/mun-committee-flow.html` | Committee workflow reference |
 | `docs/screens/index.md` | Application screenshot gallery |
 

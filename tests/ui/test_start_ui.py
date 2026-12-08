@@ -50,8 +50,10 @@ def test_resume_from_the_dashboard(page, live):
     page.click("button[name=op][value=start]")
     page.wait_for_url(re.compile(r"/debating/runs/\d+$"), wait_until="commit")
     page.wait_for_selector("text=Public speaking ready")
+    run = re.search(r"/debating/runs/(\d+)$", page.url).group(1)
     page.goto(live.url + "/")
-    page.locator("a.button:has-text('Resume')").first.click()
+    # This run's own Resume: "most recently used" is to the second, so another test's activity can tie and come first.
+    page.locator(f"a.button[href='/start/resume/run/{run}']").click()
     page.wait_for_url(re.compile(r"/start/resume/run/\d+$"), wait_until="commit")
     page.wait_for_selector("h1:has-text(\"Who's here today?\")")
     assert not axe(page, "resume_activity")

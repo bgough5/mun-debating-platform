@@ -52,6 +52,8 @@ For Ben to complete and sign before the first pilot with a class (spec §10, Pha
 
 ## F. On the day (should)
 
+- For the lunchtime club playing The Session, use `docs/club-run-sheet.md`: before, during and after each club, and the weekly record for the week-4 park decision.
+
 - Class code on the board; `/join` address on the board.
 - Plan B if Wi-Fi fails: run the session on paper; the platform is not needed to teach the lesson.
 - Afterwards, record the pilot measures (spec §10): data-loss incidents, chair recovery time, share of students who joined unaided in under 2 minutes, calibration of any predicted votes, and what staff and students said.
