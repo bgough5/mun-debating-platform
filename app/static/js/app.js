@@ -253,49 +253,73 @@
   document.addEventListener("input", function (e) {
     if (e.target && e.target.hasAttribute("data-find-name")) findStudents(e.target.closest("form"));
   });
-  // Autosave (D-087): a form marked data-autosave saves itself every 30 s while it has unsaved changes, and when the
-  // page is hidden or left, so a lunchtime's writing survives a closed lid. The server answers 204 to autosave=1.
-  var AUTOSAVE_MS = 30000;
+  // Autosave (D-087): a form marked data-autosave saves itself shortly after typing stops (AUTOSAVE_IDLE_MS), at the
+  // latest every AUTOSAVE_MAX_MS of continuous typing, and when the page is hidden or left, so a lunchtime's writing
+  // survives a closed lid. The server answers 204 to autosave=1. The CSRF token travels in the form's own hidden field.
+  // The status line always says where things stand; times are the laptop's local time.
+  var AUTOSAVE_IDLE_MS = 1800, AUTOSAVE_MAX_MS = 10000, AUTOSAVE_POLL_MS = 30000;
+  function setStatus(form, text) {
+    var st = form.querySelector("[data-autosave-status]");
+    if (st) st.textContent = text;
+  }
   function autosave(form, leaving) {
-    if (!form.__dirty || form.__saving) return;
-    var status = form.querySelector("[data-autosave-status]");
+    clearTimeout(form.__idle);
+    if (!form.__dirty) return;
+    if (form.__saving && !leaving) { form.__idle = setTimeout(function () { autosave(form, false); }, 500); return; }
     var data = new FormData(form);
     data.append("autosave", "1");
     form.__saving = true;
     form.__dirty = false;
+    form.__firstDirty = 0;
+    setStatus(form, "Saving…");
     fetch(form.getAttribute("action"), { method: "POST", body: data, credentials: "same-origin", keepalive: !!leaving })
       .then(function (r) {
         if (!r.ok) throw new Error(r.status);
-        if (status) status.textContent = "Saved automatically at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }) + ".";
+        setStatus(form, form.__dirty ? "Not saved yet" : "Saved at " + new Date().toLocaleTimeString([], { hour: "numeric", minute: "2-digit" }));
       })
       .catch(function () {
         form.__dirty = true;
-        if (status) status.textContent = "Not saved yet: press Save.";
+        setStatus(form, "Couldn't save — check the connection");
       })
       .then(function () { form.__saving = false; });
   }
+  function initAutosave() {
+    document.querySelectorAll("form[data-autosave]").forEach(function (f) {
+      if (!f.__dirty && !f.__saving && !f.__inited) { f.__inited = true; setStatus(f, "No changes yet"); }
+    });
+  }
   document.addEventListener("input", function (e) {
     var form = e.target && e.target.closest && e.target.closest("form[data-autosave]");
-    if (form) form.__dirty = true;
+    if (!form) return;
+    var now = Date.now();
+    form.__dirty = true;
+    if (!form.__firstDirty) form.__firstDirty = now;
+    if (!form.__saving) setStatus(form, "Not saved yet");
+    clearTimeout(form.__idle);
+    form.__idle = setTimeout(function () { autosave(form, false); },
+      Math.max(0, Math.min(AUTOSAVE_IDLE_MS, form.__firstDirty + AUTOSAVE_MAX_MS - now)));
   });
   document.addEventListener("submit", function (e) {
-    if (e.target && e.target.matches && e.target.matches("form[data-autosave]")) e.target.__dirty = false;
+    if (e.target && e.target.matches && e.target.matches("form[data-autosave]")) { e.target.__dirty = false; clearTimeout(e.target.__idle); }
   }, true);
   window.socAutosaveNow = function () {
     document.querySelectorAll("form[data-autosave]").forEach(function (f) { autosave(f, false); });
   };
-  setInterval(window.socAutosaveNow, AUTOSAVE_MS);
-  document.addEventListener("visibilitychange", function () {
-    if (document.visibilityState === "hidden") document.querySelectorAll("form[data-autosave]").forEach(function (f) { autosave(f, true); });
-  });
-  window.addEventListener("pagehide", function () {
+  setInterval(window.socAutosaveNow, AUTOSAVE_POLL_MS);
+  function saveAllLeaving() {
     document.querySelectorAll("form[data-autosave]").forEach(function (f) { autosave(f, true); });
+  }
+  document.addEventListener("visibilitychange", function () {
+    if (document.visibilityState === "hidden") saveAllLeaving();
   });
+  window.addEventListener("pagehide", saveAllLeaving);
   document.addEventListener("htmx:beforeRequest", function (e) {
     // A boosted link swaps the page without a pagehide: save first (not when the form itself is being submitted).
     var src = e.detail && e.detail.elt;
     document.querySelectorAll("form[data-autosave]").forEach(function (f) { if (src !== f && !f.contains(src)) autosave(f, true); });
   });
+  document.addEventListener("htmx:load", initAutosave);
+  initAutosave();
 
   // The board (D-092) opens in its own window for the extended screen: drag it across and press F11.
   document.addEventListener("click", function (e) {

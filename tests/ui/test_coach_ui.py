@@ -87,7 +87,7 @@ def test_teachers_see_the_marks_read_only(page, live):
     new_speech(page, live, sid)
     page.fill("textarea[name=sec_speech]", TEXT)
     page.evaluate("window.socAutosaveNow()")
-    page.wait_for_selector("[data-autosave-status]:has-text('Saved automatically')")
+    page.wait_for_selector("[data-autosave-status]:has-text('Saved at')")
     speech = page.url.rsplit("/", 1)[1]
     page.context.clear_cookies()
     login(page, live)
