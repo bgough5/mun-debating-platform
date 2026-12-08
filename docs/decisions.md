@@ -388,6 +388,29 @@ Ben: "there also should be groups that get saved, ie i create a debating juniors
 
 
 
+### D-106 Speech writing, part two: drafts and compare, a teacher's comments and rubric, recording yourself — Decided (8 Dec 2026, Ben)
+
+The second bundle Ben chose on 8 Dec (migration 0023).
+
+- **Drafts and compare** (`speech_version`).
+  - "Save as a draft" sits in the speech form: it saves what's in the boxes, then keeps a copy under a name the student may give ("Draft 3" if not). There are at most 30 a speech.
+  - The Drafts page lists them, compares any two (or a draft and now) part by part, word by word (`prep.diff_words`, difflib). Added words are underlined in green and cut words struck through, each with a hidden "[added]" or "[cut]" for screen readers.
+  - Going back to a draft first saves the speech as it is now as a draft ("Before going back to …"), so nothing is lost.
+  - Teachers can read and compare a student's drafts, but not change them.
+- **A teacher's comments on each part or paragraph** (`speech_comment`).
+  - On the teacher's view, every written part has "Comment on …"; a part with more than one paragraph can take a comment on one paragraph.
+  - The comment keeps that paragraph's opening words (`quote`), so it still makes sense after the student edits.
+  - The student sees the comments under that part as they write. A comment can be removed.
+- **A rubric for the written speech** (`speech_written`: structure, ideas and evidence, language, audience and purpose; 1–5 with descriptors), seeded by `seed_content_updates`.
+  - The teacher scores it beside the overall comment (`prep_speech.staff_scores`).
+  - The student sees each score with its descriptor. Unscored criteria aren't shown.
+- **Record yourself** (Rehearse).
+  - The browser records the microphone (MediaRecorder) and plays it back. The recording never leaves the browser: the student can save it to the laptop, and it is gone when they leave the page.
+  - The section shows only where the browser can record.
+  - After a rehearsal, "After you rehearse" has seven ticks ("I paused after my main points" …) and the goal (D-105) in one form. Only the ticks, whether they recorded, and the goal are saved (`speech_review`).
+  - The speech and the teacher's view show the last self-review.
+- **Erasing a student** deletes their drafts and self-reviews and the teachers' comments on their speeches.
+
 ### D-105 Speech writing: structures, a check for each part, delivery marks, the teleprompter, goals and Word — Decided (8 Dec 2026, Ben)
 
 Ben chose these from a list of suggestions for the speech-writing section (cloud session, 8 Dec, the same exception as the front door). The rule from D-076 and D-100 still holds: the platform gives structures, prompts and checks, never the words.

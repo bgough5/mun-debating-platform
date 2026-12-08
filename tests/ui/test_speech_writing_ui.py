@@ -82,7 +82,7 @@ def test_a_goal_set_after_rehearsing_waits_on_the_speech(page, live):
     sid = start(page, live, "free", "Goal")
     page.goto(live.url + f"/me/prep/speeches/{sid}/rehearse")
     page.check("input[name=pick][value='Pause after each main point']")
-    page.click("button:has-text('Save my goal')")
+    page.click("#goal button[type=submit]")
     page.wait_for_url(re.compile(rf"/me/prep/speeches/{sid}$"))
     assert "Pause after each main point" in page.inner_text("[data-goal]")
     page.goto(live.url + f"/me/prep/speeches/{sid}/rehearse")

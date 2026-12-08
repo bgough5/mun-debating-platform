@@ -190,6 +190,30 @@ form.stack.wide-form { max-width: none; }
 .prompter:fullscreen .prompter-speed, .prompter:fullscreen .checks { color: var(--white); }
 .prompter:fullscreen .prompter-window { height: calc(100vh - 5rem); }
 .prompter:fullscreen .prompter-text { padding-top: 30vh; }
+/* Drafts and compare (D-106) */
+.compare-form { align-items: flex-end; margin: 1rem 0; }
+.draft-row { align-items: flex-end; }
+.diff { white-space: pre-wrap; line-height: 1.7; }
+.diff ins { background: var(--ok-bg); color: var(--green-dk); text-decoration: underline; text-decoration-thickness: 2px; }
+.diff del { background: var(--err-bg); color: var(--maroon-dk); text-decoration: line-through; }
+/* A teacher's comments under each part (D-106) */
+.t-comments { list-style: none; margin: .4rem 0 0; padding: 0; display: grid; gap: .35rem; }
+.t-comments li { border-left: 3px solid var(--maroon); background: var(--info-bg); padding: .35rem .7rem; font-size: .9rem; }
+.t-comments .t-quote { display: block; font-style: italic; color: var(--muted); font-size: .85rem; }
+.para-block { border-left: 2px solid var(--line); padding-left: .7rem; margin: .6rem 0; }
+.para-block p { margin: 0 0 .3rem; white-space: pre-wrap; }
+.comment-form { display: flex; flex-wrap: wrap; gap: .4rem; align-items: flex-end; }
+.comment-form .field { flex: 1 1 20rem; margin: 0; }
+.rubric-scores { display: grid; gap: .3rem; margin: .4rem 0 0; padding: 0; list-style: none; }
+.rubric-scores li { display: grid; grid-template-columns: minmax(9rem, max-content) 3.5rem 1fr; gap: .6rem; align-items: baseline; }
+/* Record yourself (D-106): the recording stays in the browser */
+.recorder { display: grid; gap: .5rem; }
+.recorder[hidden], [data-rec-result][hidden] { display: none; }
+.recorder audio { width: 100%; max-width: 32rem; }
+.rec-dot { display: inline-block; width: .7rem; height: .7rem; border-radius: 50%; background: var(--maroon); margin-right: .3rem; }
+.recorder[data-state="recording"] .rec-dot { animation: rec-blink 1s steps(2, start) infinite; }
+@keyframes rec-blink { to { visibility: hidden; } }
+@media (prefers-reduced-motion: reduce) { .recorder[data-state="recording"] .rec-dot { animation: none; } }
 .delivery-bar { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; }
 .delivery-bar kbd { font-family: var(--mono, monospace); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 0 .3em; }
 form.inline { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: end; }

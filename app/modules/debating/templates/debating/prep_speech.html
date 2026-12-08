@@ -5,10 +5,13 @@
 {{ breadcrumb([("Prep and practise", "/me/prep"), (speech.title, None)]) }}
 <h1>{{ icon("speech") }} {{ title }}</h1>
 <p class="lede">{{ template.name if template else 'Speech' }}{% if template and template.blurb %}: {{ template.blurb }}{% endif %} Write each part in your own words; the prompts are there to help, not to copy.</p>
-{% if speech.staff_comment %}<p class="info-box"><strong>Your teacher:</strong> {{ speech.staff_comment }}</p>{% endif %}
+{% if speech.staff_comment or score_rows %}<div class="info-box" data-teacher-feedback>{% if speech.staff_comment %}<p><strong>Your teacher:</strong> {{ speech.staff_comment }}</p>{% endif %}
+  {% if score_rows %}<p class="small"><strong>Your teacher's scores</strong> (out of 5, on the written speech):</p>
+  <ul class="rubric-scores small">{% for r in score_rows %}<li><span>{{ r.name }}</span><strong>{{ r.level }} / {{ r.max }}</strong><span class="muted">{{ r.descriptor }}</span></li>{% endfor %}</ul>{% endif %}</div>{% endif %}
 {% if goal %}<div class="goal-box" data-goal><p><strong>{{ icon("calibration") }} Working on:</strong> {{ goal.goal }} <span class="small muted">· set {{ goal.created_at|when }}</span></p>
   <form method="post" action="/me/prep/speeches/{{ speech.id }}/goal/{{ goal.id }}/done">{{ hidden_csrf(csrf) }}<button type="submit" class="secondary small">{{ icon("ok") }} I've done it</button></form></div>
 {% elif done_goals %}<p class="small muted">Goals ticked off: {% for g in done_goals %}{{ g.goal }}{% if not loop.last %} · {% endif %}{% endfor %}. Rehearse again to set a new one.</p>{% endif %}
+{% if reviews %}{% set r = reviews[0] %}<p class="small" data-last-review><strong>Your last rehearsal</strong> ({{ r.created_at|when }}{% if r.recorded %}, recorded{% endif %}): you ticked {{ r.n }} of {{ r.of }}.{% if r.missed %} Still to tick: {{ r.missed|join('; ')|lower }}.{% endif %}</p>{% endif %}
 <div class="row no-print"><a class="button secondary" href="/me/prep/speeches/{{ speech.id }}/rehearse">{{ icon("play") }} Rehearse with the timer</a>
   <a class="button secondary" href="/me/prep/speeches/{{ speech.id }}/rehearse?view=prompter">{{ icon("projector") }} Teleprompter</a>
   <a class="button secondary" href="/me/cards/speech/{{ speech.id }}?mode=dots">{{ icon("print") }} Cue cards: dot points</a>
@@ -29,9 +32,15 @@
   {% for s in sections %}
   <div class="field"><label for="sec-{{ s.key }}">{{ loop.index }}. {{ s.label }} {% if s.prompt %}<span class="hint">{{ s.prompt }}</span>{% endif %}</label>
     <textarea id="sec-{{ s.key }}" name="sec_{{ s.key }}" rows="{{ 18 if sections|length == 1 else 4 }}" maxlength="{{ 8000 if sections|length == 1 else 4000 }}" data-section data-coach-text data-coach-label="{{ s.label }}"{% if s.expect %} data-coach-expect="{{ s.expect|join(' ') }}"{% endif %}>{{ s.text }}</textarea>
-    <p class="small muted" data-count-for="sec-{{ s.key }}">{{ s.words }} word{{ 's' if s.words != 1 }}</p></div>
+    <p class="small muted" data-count-for="sec-{{ s.key }}">{{ s.words }} word{{ 's' if s.words != 1 }}</p>
+    {% if comments.get(s.key) %}<ul class="t-comments" aria-label="Your teacher's comments on {{ s.label }}">{% for c in comments[s.key] %}<li>{% if c.quote %}<span class="t-quote">On “{{ c.quote }}”</span>{% endif %}<strong>{{ c.staff_name or 'Your teacher' }}:</strong> {{ c.body }}</li>{% endfor %}</ul>{% endif %}</div>
   {% endfor %}
   <p><button type="submit">Save</button> <span class="small muted" data-autosave-status role="status"></span></p>
+  <div class="row draft-row no-print">
+    <div class="field"><label for="dlabel">Draft name <span class="hint">optional, e.g. “Before Ms G's comments”</span></label><input id="dlabel" type="text" name="label" maxlength="60"></div>
+    <button type="submit" class="secondary" formaction="/me/prep/speeches/{{ speech.id }}/drafts">{{ icon("history") }} Save as a draft</button>
+    <a class="button secondary" href="/me/prep/speeches/{{ speech.id }}/drafts">Drafts and compare{% if n_versions %} ({{ n_versions }}){% endif %}</a>
+  </div>
 </form>
 {% endcall %}
 <p class="small muted">The time is an estimate at {{ wpm }} words a minute, a steady speaking pace. Time yourself when you rehearse: that's the real number.</p>

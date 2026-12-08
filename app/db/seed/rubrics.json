@@ -97,5 +97,22 @@
     "hint": "Does it say why winning this point matters for the debate?",
     "levels": ["No link back to the debate.", "A loose link.", "Says why it matters.", "Weighs it against their case.", "Shows why this clash decides the debate."]}
   ]
+ },
+ {"code": "speech_written", "name": "Written speech", "kind": "speech", "levels": 5,
+  "notes": "Prep studio (D-106): a teacher's view of a written prepared speech, before it is delivered.",
+  "criteria": [
+   {"code": "structure", "name": "Structure", "min": 1, "max": 5, "weight": 1,
+    "hint": "Does it open, move through clear parts and end with purpose?",
+    "levels": ["Hard to follow: no clear beginning, middle or end.", "Some parts, in a confusing order.", "A clear opening, body and ending.", "Clear parts that build on each other, with signposts.", "Every part earns its place and leads to a strong ending."]},
+   {"code": "ideas", "name": "Ideas and evidence", "min": 1, "max": 5, "weight": 1,
+    "hint": "Are the points clear and backed by examples, facts or reasons?",
+    "levels": ["Few ideas, and no support.", "Ideas with little support.", "Clear ideas with some support.", "Strong ideas, each with good support.", "Original ideas with support the audience will remember."]},
+   {"code": "language", "name": "Language", "min": 1, "max": 5, "weight": 1,
+    "hint": "Are the words chosen for listening: varied sentences, techniques used on purpose?",
+    "levels": ["Hard to say aloud.", "Plain, with some awkward sentences.", "Clear and easy to say aloud.", "Vivid, with techniques used well.", "Memorable lines, every technique chosen on purpose."]},
+   {"code": "audience", "name": "Audience and purpose", "min": 1, "max": 5, "weight": 1,
+    "hint": "Is it written for these listeners and this occasion?",
+    "levels": ["Not aimed at anyone.", "Loosely aimed at the audience.", "Suits the audience and the purpose.", "Speaks directly to the audience's interests.", "Wins over this audience on this occasion."]}
+  ]
  }
 ]

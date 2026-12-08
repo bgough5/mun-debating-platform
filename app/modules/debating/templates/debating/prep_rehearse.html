@@ -29,7 +29,7 @@
   <p data-show-in="setup speak think review"><label class="checks"><input type="checkbox" data-practice-bell checked> Bell sound</label></p>
   <h2 id="h-review" class="visually-hidden" data-show-in="review">Finished</h2>
   <p data-show-in="review"><a class="button secondary" href="/me/practice?mode=prepared&amp;speech={{ speech.id }}">Score this rehearsal in my practice log</a>
-    <a class="button secondary" href="#goal">Set a goal for next time</a></p>
+    <a class="button secondary" href="#goal">Tick how it went</a></p>
 </div>
 {% if view == 'prompter' %}
 <section class="prompter" data-prompter data-words="{{ words }}" aria-labelledby="h-prompter">
@@ -63,13 +63,29 @@
   <div class="row"><button type="button" class="secondary" data-card-prev>{{ icon("undo") }} Back</button><button type="button" data-card-next>Next part {{ icon("next") }}</button></div>
 </div>
 {% endif %}
-<section class="card" id="goal" aria-labelledby="h-goal"><h2 id="h-goal">{{ icon("calibration") }} One thing to work on next time</h2>
-<form method="post" action="/me/prep/speeches/{{ speech.id }}/goal" class="stack wide-form">{{ hidden_csrf(csrf) }}
-  <fieldset><legend>Pick one</legend><div class="chip-picks">{% for p in goal_picks %}
+<section class="card recorder no-print" data-recorder data-state="idle" hidden aria-labelledby="h-rec"><h2 id="h-rec">{{ icon("speakers") }} Record yourself</h2>
+  <p class="small">Record a rehearsal, then listen back. The recording stays in this browser: it is never sent to the platform. Save it to this laptop if you want to keep it; otherwise it's gone when you leave the page.</p>
+  <div class="row">
+    <button type="button" data-rec-start>{{ icon("speakers") }} Record</button>
+    <button type="button" class="secondary" data-rec-stop hidden><span class="rec-dot" aria-hidden="true"></span>Stop recording</button>
+    <span class="small" role="status" data-rec-status></span>
+  </div>
+  <div data-rec-result hidden>
+    <audio controls data-rec-audio></audio>
+    <p class="row"><a class="button secondary" data-rec-save download="{{ speech.title|replace('/', '-') }}.webm">{{ icon("export") }} Save to this laptop</a>
+      <button type="button" class="link" data-rec-discard>Delete the recording</button></p>
+  </div>
+</section>
+<section class="card" id="goal" aria-labelledby="h-goal"><h2 id="h-goal">{{ icon("calibration") }} After you rehearse</h2>
+<form method="post" action="/me/prep/speeches/{{ speech.id }}/review" class="stack wide-form" data-review-form>{{ hidden_csrf(csrf) }}
+  <input type="hidden" name="recorded" value="0" data-rec-flag>
+  <fieldset><legend>How did it go? Tick what's true</legend><div class="chip-picks">{% for code, label in review_ticks %}
+    <label class="checks"><input type="checkbox" name="tick" value="{{ code }}"> {{ label }}</label>{% endfor %}</div></fieldset>
+  <fieldset><legend>One thing to work on next time</legend><div class="chip-picks">{% for p in goal_picks %}
     <label class="checks"><input type="radio" name="pick" value="{{ p }}"> {{ p }}</label>{% endfor %}</div></fieldset>
   <div class="field"><label for="goal-own">Or in your own words <span class="hint">e.g. "Make eye contact during the story"</span></label>
     <input id="goal-own" type="text" name="goal" maxlength="{{ goal_max }}"></div>
-  <p><button type="submit">Save my goal</button></p>
-  <p class="small muted">Your goal shows on this speech until you tick it off, and here when you rehearse it again.{% if goal %} Saving a new one ticks off “{{ goal.goal }}”.{% endif %}</p>
+  <p><button type="submit">Save</button></p>
+  <p class="small muted">Only your ticks and goal are saved, never a recording. Your goal shows on this speech until you tick it off, and here when you rehearse it again.{% if goal %} Saving a new goal ticks off “{{ goal.goal }}”.{% endif %}</p>
 </form></section>
 {% endblock %}

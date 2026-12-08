@@ -419,7 +419,61 @@
     else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); TP.root.querySelector('[data-prompter-speed="' + (e.key === "ArrowUp" ? "10" : "-10") + '"]').click(); }
   });
 
-  function init() { syncBellButtons(); syncSlots(); initPractice(); syncWriter(); rehearse(0); initPrompter(); }
+  // ---------- record yourself (D-106): MediaRecorder, kept in the browser; only the student can save it, to the laptop ----------
+  var REC = null;
+  function initRecorder() {
+    var root = $("[data-recorder]"); if (!root || root._rec) return;
+    root._rec = true;
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) return;   // no microphone support: stays hidden
+    root.hidden = false;
+  }
+  function recStatus(t) { var s = $("[data-recorder] [data-rec-status]"); if (s) s.textContent = t; }
+  function recDiscard() {
+    var root = $("[data-recorder]"); if (!root) return;
+    if (REC && REC.url) URL.revokeObjectURL(REC.url);
+    var a = root.querySelector("[data-rec-audio]"); a.removeAttribute("src"); a.load();
+    root.querySelector("[data-rec-save]").removeAttribute("href");
+    root.querySelector("[data-rec-result]").hidden = true;
+    var f = $("[data-rec-flag]"); if (f) f.value = "0";
+    if (REC) REC.url = null;
+  }
+  document.addEventListener("click", function (e) {
+    var root = $("[data-recorder]"); if (!root || !e.target.closest("[data-recorder]")) return;
+    var start = root.querySelector("[data-rec-start]"), stop = root.querySelector("[data-rec-stop]");
+    if (e.target.closest("[data-rec-start]")) {
+      recDiscard();
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var chunks = [], rec = new MediaRecorder(stream), began = Date.now();
+        REC = { rec: rec, url: null };
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+        rec.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          var blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+          REC.url = URL.createObjectURL(blob);
+          root.querySelector("[data-rec-audio]").src = REC.url;
+          root.querySelector("[data-rec-save]").href = REC.url;
+          root.querySelector("[data-rec-result]").hidden = false;
+          var f = $("[data-rec-flag]"); if (f) f.value = "1";
+          root.setAttribute("data-state", "done");
+          recStatus("Recorded " + clock((Date.now() - began) / 1000) + ". Listen back, then tick how it went below.");
+        };
+        rec.start();
+        root.setAttribute("data-state", "recording");
+        start.hidden = true; stop.hidden = false; stop.focus();
+        recStatus("Recording. Speak your speech, then press Stop.");
+      }).catch(function () {
+        recStatus("The microphone isn't available. Allow it for this site in the browser, or rehearse without recording.");
+      });
+    } else if (e.target.closest("[data-rec-stop]")) {
+      if (REC && REC.rec.state !== "inactive") REC.rec.stop();
+      stop.hidden = true; start.hidden = false; start.lastChild.textContent = " Record again"; start.focus();
+    } else if (e.target.closest("[data-rec-discard]")) {
+      recDiscard(); recStatus("Recording deleted."); root.setAttribute("data-state", "idle");
+    }
+  });
+  window.addEventListener("pagehide", function () { if (REC && REC.url) URL.revokeObjectURL(REC.url); });
+
+  function init() { syncBellButtons(); syncSlots(); initPractice(); syncWriter(); rehearse(0); initPrompter(); initRecorder(); }
   document.addEventListener("DOMContentLoaded", init);
   document.addEventListener("htmx:afterSettle", init);
   if (document.readyState !== "loading") init();
