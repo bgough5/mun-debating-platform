@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from fastapi import APIRouter, Depends, Request
+from fastapi.responses import Response
 
 from app.db import one, rows
 from app.errors import UserError
@@ -22,7 +23,7 @@ def prep_home(request: Request, sess=Depends(require_student)):
     sid = sess.actor.id
     with request.app.state.db.read() as conn:
         motions = rows(conn, "SELECT id, motion, level FROM motion_bank WHERE deleted_at IS NULL ORDER BY level, motion")
-        ctx = {"cases": P.cases_for(conn, sid), "speeches": P.speeches_for(conn, sid), "templates": P.templates(conn, "prepared"),
+        ctx = {"cases": P.cases_for(conn, sid), "speeches": P.speeches_for(conn, sid), "template_groups": P.grouped_templates(conn),
                "results": R.student_results(conn, sid), "levels": [(lv, [m for m in motions if m["level"] == lv]) for lv in ("junior", "middle", "senior")],
                "practice": one(conn, "SELECT COUNT(*) AS n FROM practice_speech WHERE student_id = ? AND deleted_at IS NULL", (sid,))["n"]}
         from app.modules.debating import team as T
@@ -107,6 +108,8 @@ def speech_page(request: Request, speech_id: int, sess=Depends(require_student))
     with request.app.state.db.read() as conn:
         sp = P.get_speech(conn, request.state.actor, speech_id)
         ctx = P.speech_view(conn, sp)
+        ctx["goal"] = P.current_goal(conn, sp["id"])
+        ctx["done_goals"] = [g for g in P.goals(conn, sp["id"]) if g["done_at"]][:5]
     return render(request, "debating/prep_speech.html", {"title": f"Speech: {sp['title']}", **ctx})
 
 
@@ -122,11 +125,48 @@ def speech_save(request: Request, speech_id: int, sess=Depends(require_student),
 
 
 @router.get("/me/prep/speeches/{speech_id}/rehearse")
-def speech_rehearse(request: Request, speech_id: int, sess=Depends(require_student)):
+def speech_rehearse(request: Request, speech_id: int, view: str = "cards", sess=Depends(require_student)):
     with request.app.state.db.read() as conn:
         sp = P.get_speech(conn, request.state.actor, speech_id)
         ctx = P.speech_view(conn, sp)
-    return render(request, "debating/prep_rehearse.html", {"title": f"Rehearse: {sp['title']}", **ctx})
+        ctx["goal"] = P.current_goal(conn, sp["id"])
+    view = view if view in ("cards", "prompter") else "cards"
+    return render(request, "debating/prep_rehearse.html", {"title": f"Rehearse: {sp['title']}", "view": view,
+                                                           "goal_picks": P.GOAL_PICKS, "goal_max": P.GOAL_MAX, **ctx})
+
+
+@router.post("/me/prep/speeches/{speech_id}/goal")
+def speech_goal(request: Request, speech_id: int, sess=Depends(require_student), form=Depends(form_data)):
+    """One thing to work on next time (D-105), set after a rehearsal."""
+    with request.app.state.db.write(request.state.actor) as w:
+        sp = P.get_speech(w.conn, request.state.actor, speech_id)
+        P.set_goal(w, sp, form.get("goal") or form.get("pick") or "")
+    return redirect(f"/me/prep/speeches/{speech_id}", "Goal saved. It will be waiting when you rehearse this speech again.")
+
+
+@router.post("/me/prep/speeches/{speech_id}/goal/{goal_id}/done")
+def speech_goal_done(request: Request, speech_id: int, goal_id: int, sess=Depends(require_student)):
+    with request.app.state.db.write(request.state.actor) as w:
+        sp = P.get_speech(w.conn, request.state.actor, speech_id)
+        P.finish_goal(w, sp, goal_id)
+    return redirect(f"/me/prep/speeches/{speech_id}", "Goal ticked off. Well done.")
+
+
+def _docx(conn, sp: dict) -> Response:
+    """The speech as a Word document (D-105), for the student who wrote it or a teacher who can see them."""
+    import re
+    from app.exports import speech_docx
+    goal = P.current_goal(conn, sp["id"])
+    data = speech_docx(P.speech_view(conn, sp), goal["goal"] if goal else "")
+    name = re.sub(r"[^A-Za-z0-9]+", "-", sp["title"]).strip("-")[:60] or "speech"
+    return Response(data, media_type="application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+                    headers={"Content-Disposition": f'attachment; filename="{name}.docx"'})
+
+
+@router.get("/me/prep/speeches/{speech_id}/speech.docx")
+def speech_export(request: Request, speech_id: int, sess=Depends(require_student)):
+    with request.app.state.db.read() as conn:
+        return _docx(conn, P.get_speech(conn, request.state.actor, speech_id))
 
 
 @router.get("/me/prep/speeches/{speech_id}/cards")
@@ -283,7 +323,14 @@ def staff_speech(request: Request, speech_id: int, sess=Depends(require_staff)):
         sp = P.get_speech(conn, request.state.actor, speech_id)
         ctx = P.speech_view(conn, sp)
         st = _owner(conn, sp["student_id"])
+        ctx["goal"] = P.current_goal(conn, sp["id"])
     return render(request, "debating/prep_speech_staff.html", {"title": f"{st['name']}: {sp['title']}", "student": st, **ctx})
+
+
+@router.get("/debating/prep/speeches/{speech_id}/speech.docx")
+def staff_speech_export(request: Request, speech_id: int, sess=Depends(require_staff)):
+    with request.app.state.db.read() as conn:
+        return _docx(conn, P.get_speech(conn, request.state.actor, speech_id))
 
 
 @router.post("/debating/prep/speeches/{speech_id}")

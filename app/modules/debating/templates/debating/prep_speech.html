@@ -6,19 +6,29 @@
 <h1>{{ icon("speech") }} {{ title }}</h1>
 <p class="lede">{{ template.name if template else 'Speech' }}{% if template and template.blurb %}: {{ template.blurb }}{% endif %} Write each part in your own words; the prompts are there to help, not to copy.</p>
 {% if speech.staff_comment %}<p class="info-box"><strong>Your teacher:</strong> {{ speech.staff_comment }}</p>{% endif %}
+{% if goal %}<div class="goal-box" data-goal><p><strong>{{ icon("calibration") }} Working on:</strong> {{ goal.goal }} <span class="small muted">· set {{ goal.created_at|when }}</span></p>
+  <form method="post" action="/me/prep/speeches/{{ speech.id }}/goal/{{ goal.id }}/done">{{ hidden_csrf(csrf) }}<button type="submit" class="secondary small">{{ icon("ok") }} I've done it</button></form></div>
+{% elif done_goals %}<p class="small muted">Goals ticked off: {% for g in done_goals %}{{ g.goal }}{% if not loop.last %} · {% endif %}{% endfor %}. Rehearse again to set a new one.</p>{% endif %}
 <div class="row no-print"><a class="button secondary" href="/me/prep/speeches/{{ speech.id }}/rehearse">{{ icon("play") }} Rehearse with the timer</a>
+  <a class="button secondary" href="/me/prep/speeches/{{ speech.id }}/rehearse?view=prompter">{{ icon("projector") }} Teleprompter</a>
   <a class="button secondary" href="/me/cards/speech/{{ speech.id }}?mode=dots">{{ icon("print") }} Cue cards: dot points</a>
-  <a class="button secondary" href="/me/cards/speech/{{ speech.id }}?mode=full">{{ icon("print") }} Cue cards: full speech</a></div>
-{% call coach_layout("speech", target_field=True) %}
+  <a class="button secondary" href="/me/cards/speech/{{ speech.id }}?mode=full">{{ icon("print") }} Cue cards: full speech</a>
+  <a class="button secondary" href="/me/prep/speeches/{{ speech.id }}/speech.docx" download>{{ icon("export") }} Word document</a></div>
+{% call coach_layout(coach_kind, target_field=True) %}
 <form method="post" action="/me/prep/speeches/{{ speech.id }}" class="stack" style="max-width:none" data-speech-writer data-autosave>{{ hidden_csrf(csrf) }}
   <div class="row">
     <div class="field"><label for="stl">Title</label><input id="stl" type="text" name="title" value="{{ speech.title }}" maxlength="120"></div>
     <div class="field"><label for="tgt">Target length</label><select id="tgt" name="target_seconds">{% for v, t in [(60,'1 minute'),(120,'2 minutes'),(180,'3 minutes'),(240,'4 minutes'),(300,'5 minutes'),(420,'7 minutes'),(600,'10 minutes')] %}<option value="{{ v }}" {% if v == speech.target_seconds %}selected{% endif %}>{{ t }}</option>{% endfor %}</select></div>
   </div>
+  <div class="delivery-bar" role="group" aria-label="Delivery marks" data-delivery>
+    <span class="small"><strong>Delivery marks:</strong> type <kbd>/</kbd> where you'll pause and <kbd>*word*</kbd> for a word to stress. They show when you rehearse and on full cue cards, and don't count as words.</span>
+    <button type="button" class="secondary small" data-mark-pause>Add a pause</button>
+    <button type="button" class="secondary small" data-mark-stress>Stress the selected words</button>
+  </div>
   <p class="structure-meter" role="status" data-speech-total>{{ words }} words · about {{ seconds|mmss }} at {{ wpm }} words a minute</p>
   {% for s in sections %}
   <div class="field"><label for="sec-{{ s.key }}">{{ loop.index }}. {{ s.label }} {% if s.prompt %}<span class="hint">{{ s.prompt }}</span>{% endif %}</label>
-    <textarea id="sec-{{ s.key }}" name="sec_{{ s.key }}" rows="{{ 18 if sections|length == 1 else 4 }}" maxlength="{{ 8000 if sections|length == 1 else 4000 }}" data-section data-coach-text data-coach-label="{{ s.label }}">{{ s.text }}</textarea>
+    <textarea id="sec-{{ s.key }}" name="sec_{{ s.key }}" rows="{{ 18 if sections|length == 1 else 4 }}" maxlength="{{ 8000 if sections|length == 1 else 4000 }}" data-section data-coach-text data-coach-label="{{ s.label }}"{% if s.expect %} data-coach-expect="{{ s.expect|join(' ') }}"{% endif %}>{{ s.text }}</textarea>
     <p class="small muted" data-count-for="sec-{{ s.key }}">{{ s.words }} word{{ 's' if s.words != 1 }}</p></div>
   {% endfor %}
   <p><button type="submit">Save</button> <span class="small muted" data-autosave-status role="status"></span></p>

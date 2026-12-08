@@ -133,6 +133,9 @@ def erase_student(w, student_id: int) -> dict:
         conn.execute(f"DELETE FROM prep_point WHERE case_id IN ({marks})", tuple(cases))
     conn.execute("DELETE FROM prep_case WHERE student_id = ?", (student_id,))
     counts["prep_case"] = len(cases)
+    # Goals after a rehearsal (D-105) are the student's own words, and hang off their speeches.
+    counts["speech_goal"] = len(take("speech_goal", "student_id = ?", (student_id,)))
+    conn.execute("DELETE FROM speech_goal WHERE student_id = ?", (student_id,))
     counts["prep_speech"] = len(take("prep_speech", "student_id = ?", (student_id,)))
     conn.execute("DELETE FROM prep_speech WHERE student_id = ?", (student_id,))
     # Class debates and speaking rounds (D-075): the place in the running order stays, without the name or comment.

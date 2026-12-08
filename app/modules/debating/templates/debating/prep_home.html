@@ -36,13 +36,17 @@
     <label class="checks"><input type="radio" name="side" value="neg"> Negative (against)</label></fieldset>
   <button type="submit">Start the case</button></form></section>
 
-<section class="card" aria-labelledby="h-newspeech"><h2 id="h-newspeech">{{ icon("speech") }} Write a speech</h2>
-<form method="post" action="/me/prep/speeches" class="stack">{{ hidden_csrf(csrf) }}
-  <fieldset><legend>Structure</legend>{% for t in templates %}
-    <label class="checks"><input type="radio" name="template_code" value="{{ t.code }}" {% if loop.first %}checked{% endif %}> <span><strong>{{ t.name }}</strong><br><span class="small muted">{{ t.blurb }}</span></span></label>{% endfor %}</fieldset>
-  <div class="field"><label for="stt">Title or topic</label><input id="stt" type="text" name="title" maxlength="120"></div>
-  <button type="submit">Start writing</button></form></section>
 </div>
+
+<section class="card" aria-labelledby="h-newspeech"><h2 id="h-newspeech">{{ icon("speech") }} Write a speech</h2>
+<form method="post" action="/me/prep/speeches" class="stack wide-form">{{ hidden_csrf(csrf) }}
+  <div class="template-groups">{% for g, gname, ts in template_groups %}
+  <fieldset class="template-group"><legend>{{ gname }}</legend>{% for t in ts %}
+    <label class="checks"><input type="radio" name="template_code" value="{{ t.code }}" {% if loop.first and g == template_groups[0][0] %}checked{% endif %}> <span><strong>{{ t.name }}</strong><br><span class="small muted">{{ t.blurb }}</span></span></label>{% endfor %}</fieldset>{% endfor %}
+  </div>
+  <div class="row"><div class="field"><label for="stt">Title or topic</label><input id="stt" type="text" name="title" maxlength="120"></div></div>
+  <p><button type="submit">Start writing</button></p>
+  <p class="small muted">Each structure has a box for each part with a prompt, and the speech coach checks that each part has what it usually needs. The words are always yours.</p></form></section>
 
 <section aria-labelledby="h-cases"><h2 id="h-cases">My debate cases</h2>
 {% if cases %}<div class="table-wrap"><table><thead><tr><th scope="col">Motion</th><th scope="col">Side</th><th scope="col">Arguments</th><th scope="col">Rebuttals</th><th scope="col">Scores (out of 5)</th></tr></thead><tbody>

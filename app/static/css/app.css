@@ -162,6 +162,36 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 
 /* ---------- forms ---------- */
 form.stack { display: grid; gap: .85rem; max-width: 640px; }
+form.stack.wide-form { max-width: none; }
+.template-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; align-items: start; }
+.template-group { display: grid; gap: .4rem; margin: 0; }
+/* Delivery marks (D-105): "/" a pause, *word* stress, shown when rehearsing and on cue cards */
+.dm-stress { font-weight: 700; text-decoration: underline; text-decoration-color: var(--gold); text-decoration-thickness: 2px; text-underline-offset: 3px; }
+.dm-pause { font-weight: 700; color: var(--gold-text); padding: 0 .2em; }
+.goal-box { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; justify-content: space-between; border-left: 4px solid var(--gold); background: var(--panel); padding: .5rem 1rem; margin: .75rem 0; }
+.goal-box p { margin: 0; }
+.view-switch { display: flex; gap: .3rem; margin: .5rem 0 1rem; border-bottom: 2px solid var(--line); }
+.view-switch a { padding: .45rem .9rem; color: var(--muted); text-decoration: none; border-bottom: 3px solid transparent; margin-bottom: -2px; font-weight: 600; }
+.view-switch a:hover { color: var(--ink); background: var(--panel); }
+.view-switch a[aria-current="page"] { color: var(--maroon); border-bottom-color: var(--maroon); }
+.chip-picks { display: flex; flex-wrap: wrap; gap: .3rem 1.2rem; }
+/* Teleprompter (D-105): light text on dark, read at the gold line a third of the way down */
+.prompter { margin: 1rem 0; }
+.prompter-controls { display: flex; flex-wrap: wrap; gap: .4rem .5rem; align-items: center; margin-bottom: .5rem; }
+.prompter-speed { font-weight: 600; min-width: 11rem; text-align: center; }
+.prompter-window { position: relative; height: 60vh; overflow-y: auto; background: var(--ink); color: var(--white); border-radius: var(--radius); padding: 0 8%; line-height: 1.5; scrollbar-width: thin; }
+.prompter-window::before { content: ""; position: sticky; display: block; top: 33%; height: 0; border-top: 3px solid var(--gold-lt); margin: 0 -8%; z-index: 1; pointer-events: none; }
+.prompter-text { padding: 20vh 0 45vh; }
+.prompter-text p { margin: 0 0 .9em; }
+.prompter-text .prompter-part { font-size: .55em; text-transform: uppercase; letter-spacing: .08em; color: var(--gold-lt); margin-bottom: .3em; }
+.prompter-text .dm-stress { text-decoration-color: var(--gold-lt); }
+.prompter-text .dm-pause { color: var(--gold-lt); }
+.prompter:fullscreen { background: var(--ink); padding: 1rem; margin: 0; }
+.prompter:fullscreen .prompter-speed, .prompter:fullscreen .checks { color: var(--white); }
+.prompter:fullscreen .prompter-window { height: calc(100vh - 5rem); }
+.prompter:fullscreen .prompter-text { padding-top: 30vh; }
+.delivery-bar { display: flex; flex-wrap: wrap; gap: .4rem .6rem; align-items: center; }
+.delivery-bar kbd { font-family: var(--mono, monospace); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 0 .3em; }
 form.inline { display: inline-flex; flex-wrap: wrap; gap: .5rem; align-items: end; }
 label { font-weight: 600; display: block; }
 .field { display: grid; gap: .3rem; grid-template-columns: minmax(0, 1fr); min-width: 0; max-width: 100%; }
@@ -781,6 +811,14 @@ details.advanced[open] > summary { margin-bottom: .6rem; }
 .word-chip[aria-pressed="true"] { outline: 2px solid var(--maroon); outline-offset: 1px; }
 .check-hint { font-size: .8rem; color: var(--muted); margin: .3rem 0 0; }
 .check-clear { display: flex; gap: .4rem; align-items: center; background: var(--ok-bg); color: var(--green-dk); padding: .5rem .6rem; border-radius: var(--radius); margin: 0; font-size: .85rem; }
+.coach-parts { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .82rem; }
+.coach-parts li { display: flex; gap: .4rem; align-items: flex-start; padding: .25rem .4rem; border-left: 3px solid var(--grey); }
+.coach-parts li.part-done { border-left-color: var(--green); background: var(--ok-bg); }
+.coach-parts li.part-todo { border-left-color: var(--gold); }
+.coach-parts li.part-empty { color: var(--muted); }
+.coach-parts .icon { color: var(--green-dk); flex: none; margin-top: .1rem; }
+.part-dot { flex: none; width: .55rem; height: .55rem; margin: .35rem .2rem 0; border-radius: 50%; border: 2px solid var(--control); }
+.part-todo .part-dot { border-color: var(--gold); }
 
 .coach-tech { list-style: none; margin: 0; padding: 0; display: grid; gap: .45rem; }
 .coach-tech li { border: 1px solid var(--line); border-left: 3px solid var(--grey); border-radius: var(--radius); padding: .4rem .55rem .5rem; transition: border-color .3s, background-color .3s; }

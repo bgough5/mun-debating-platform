@@ -1,9 +1,18 @@
 {% extends "base.html" %}
-{% from "_macros.html" import breadcrumb %}
+{% from "_macros.html" import breadcrumb, hidden_csrf %}
 {% block content %}
 {{ breadcrumb([("Prep and practise", "/me/prep"), (speech.title, "/me/prep/speeches/" ~ speech.id), ("Rehearse", None)]) }}
 <h1>{{ icon("play") }} {{ title }}</h1>
+{% if view == 'prompter' %}
+<p class="lede">Your whole speech scrolls past at a speaking pace, against your target of {{ speech.target_seconds|mmss }}. Read the line by the gold marker. Space starts and pauses; the up and down arrows change the speed.</p>
+{% else %}
 <p class="lede">One part at a time, against your target of {{ speech.target_seconds|mmss }}. Use the arrow keys or the buttons to move on. When you're done, save it as a practice speech to score yourself.</p>
+{% endif %}
+{% if goal %}<p class="goal-box" data-goal><span><strong>{{ icon("calibration") }} Your goal this time:</strong> {{ goal.goal }}</span></p>{% endif %}
+<nav class="view-switch no-print" aria-label="How to rehearse">
+  <a href="/me/prep/speeches/{{ speech.id }}/rehearse" {% if view == 'cards' %}aria-current="page"{% endif %}>One part at a time</a>
+  <a href="/me/prep/speeches/{{ speech.id }}/rehearse?view=prompter" {% if view == 'prompter' %}aria-current="page"{% endif %}>Teleprompter</a>
+</nav>
 <div data-practice data-rehearsing>
   <input type="hidden" name="target_seconds" value="{{ speech.target_seconds }}">
   <input type="hidden" name="think_seconds" value="0">
@@ -19,12 +28,48 @@
   </div>
   <p data-show-in="setup speak think review"><label class="checks"><input type="checkbox" data-practice-bell checked> Bell sound</label></p>
   <h2 id="h-review" class="visually-hidden" data-show-in="review">Finished</h2>
-  <p data-show-in="review"><a class="button secondary" href="/me/practice?mode=prepared&amp;speech={{ speech.id }}">Score this rehearsal in my practice log</a></p>
+  <p data-show-in="review"><a class="button secondary" href="/me/practice?mode=prepared&amp;speech={{ speech.id }}">Score this rehearsal in my practice log</a>
+    <a class="button secondary" href="#goal">Set a goal for next time</a></p>
 </div>
+{% if view == 'prompter' %}
+<section class="prompter" data-prompter data-words="{{ words }}" aria-labelledby="h-prompter">
+  <h2 id="h-prompter" class="visually-hidden">Teleprompter</h2>
+  <div class="prompter-controls" role="group" aria-label="Teleprompter controls">
+    <button type="button" data-prompter-play aria-pressed="false">{{ icon("play") }} <span data-prompter-label>Start</span></button>
+    <button type="button" class="secondary" data-prompter-speed="-10" aria-label="Slower">−</button>
+    <span class="prompter-speed" aria-live="polite"><span data-prompter-wpm>130</span> words a minute</span>
+    <button type="button" class="secondary" data-prompter-speed="10" aria-label="Faster">+</button>
+    <button type="button" class="secondary" data-prompter-size="-1" aria-label="Smaller text">A−</button>
+    <button type="button" class="secondary" data-prompter-size="1" aria-label="Larger text">A+</button>
+    <button type="button" class="secondary" data-prompter-top>Back to the start</button>
+    <button type="button" class="secondary" data-prompter-full>Full screen</button>
+    <label class="checks"><input type="checkbox" data-prompter-timer checked> Start the timer too</label>
+  </div>
+  <div class="prompter-window" data-prompter-window tabindex="0" aria-label="Your speech, scrolling">
+    <div class="prompter-text" data-prompter-text>
+    {% for s in sections if s.text.strip() %}
+      {% if sections|length > 1 %}<p class="prompter-part">{{ s.label }}</p>{% endif %}
+      {% for para in s.text.replace('\r\n', '\n').split('\n\n') if para.strip() %}<p>{{ para.strip()|delivery }}</p>{% endfor %}
+    {% else %}<p>(Nothing written yet. Write your speech first, then come back.)</p>{% endfor %}
+    </div>
+  </div>
+  <p class="small muted">The speed starts at {{ wpm }} words a minute, a steady pace; your speech of {{ words }} words takes about {{ seconds|mmss }} at that speed.</p>
+</section>
+{% else %}
 <div data-rehearse data-at="0" class="card">
   <p class="small muted" data-card-pos>Card 1 of {{ sections|length }}</p>
   {% for s in sections %}<section data-card {% if not loop.first %}hidden{% endif %} aria-labelledby="rc{{ loop.index }}"><h2 id="rc{{ loop.index }}" class="h3">{{ loop.index }}. {{ s.label }}</h2>
-    <p class="rehearse-card">{{ s.text or '(empty)' }}</p></section>{% endfor %}
+    {% if s.text.strip() %}{% for para in s.text.replace('\r\n', '\n').split('\n\n') if para.strip() %}<p class="rehearse-card">{{ para.strip()|delivery }}</p>{% endfor %}{% else %}<p class="rehearse-card">(empty)</p>{% endif %}</section>{% endfor %}
   <div class="row"><button type="button" class="secondary" data-card-prev>{{ icon("undo") }} Back</button><button type="button" data-card-next>Next part {{ icon("next") }}</button></div>
 </div>
+{% endif %}
+<section class="card" id="goal" aria-labelledby="h-goal"><h2 id="h-goal">{{ icon("calibration") }} One thing to work on next time</h2>
+<form method="post" action="/me/prep/speeches/{{ speech.id }}/goal" class="stack wide-form">{{ hidden_csrf(csrf) }}
+  <fieldset><legend>Pick one</legend><div class="chip-picks">{% for p in goal_picks %}
+    <label class="checks"><input type="radio" name="pick" value="{{ p }}"> {{ p }}</label>{% endfor %}</div></fieldset>
+  <div class="field"><label for="goal-own">Or in your own words <span class="hint">e.g. "Make eye contact during the story"</span></label>
+    <input id="goal-own" type="text" name="goal" maxlength="{{ goal_max }}"></div>
+  <p><button type="submit">Save my goal</button></p>
+  <p class="small muted">Your goal shows on this speech until you tick it off, and here when you rehearse it again.{% if goal %} Saving a new one ticks off “{{ goal.goal }}”.{% endif %}</p>
+</form></section>
 {% endblock %}

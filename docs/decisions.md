@@ -388,6 +388,35 @@ Ben: "there also should be groups that get saved, ie i create a debating juniors
 
 
 
+### D-105 Speech writing: structures, a check for each part, delivery marks, the teleprompter, goals and Word — Decided (8 Dec 2026, Ben)
+
+Ben chose these from a list of suggestions for the speech-writing section (cloud session, 8 Dec, the same exception as the front door). The rule from D-076 and D-100 still holds: the platform gives structures, prompts and checks, never the words.
+
+- **More structures, in groups.** The "Write a speech" form groups the templates under Speeches, Debating and Model UN (`prep.GROUPS`).
+  - New speeches: motivated sequence and problem and solution.
+  - New debate speeches: first affirmative, first negative, second speaker, third speaker and reply.
+  - New Model UN speeches: opening speech, right of reply and a speech for an amendment.
+  - The group is read from the seed file (`prep.template_meta()`), so databases that already hold the older templates need no migration. A template a teacher adds counts as a plain speech.
+  - The group also picks the speech coach's kind: a debate speech gets rebuttal and the team line, and a Model UN speech gets diplomatic address and the clauses.
+- **A check for each part.**
+  - A template section can list `expect`: the techniques that part usually has (a hook expects a question, a figure or a story).
+  - The coach lists each part under "Each part": done, try one, or not written yet. Any one technique will do; it is advice, and only a written part that lacks one counts in the Check number.
+  - Only techniques the coach can spot are asked for, so a prepared debate speech with no team line to look for never asks for one.
+- **Delivery marks.**
+  - A student types "/" for a pause ("//" for a long one) and "*a word*" for stress, or uses the two buttons under the title.
+  - Their text is stored exactly as typed. `app/web/delivery.py` shows the marks, as the `delivery` filter, which escapes first and adds only two kinds of tag. They show when rehearsing, on the teleprompter, on full cue cards and in Word.
+  - Dot-point cards drop them, because a cut-off mark would confuse.
+  - Marks never count as words: a word needs a letter or a digit (`prep.WORD_RE`, the same pattern in `speaking.js` and `coach.js`).
+- **The teleprompter.** Rehearse has two views: one part at a time, and the teleprompter (`?view=prompter`).
+  - The whole speech scrolls past a gold line at a set number of words a minute (130 to start; up and down arrows or −/+ change it).
+  - It can start the timer at the same time, and it has a full-screen mode. Space starts and pauses it.
+  - The speed and the text size are kept in the browser.
+- **A goal after each rehearsal** (`speech_goal`, migration 0022).
+  - The student picks one thing to work on, or writes their own (up to 200 characters).
+  - It shows on the speech, when they rehearse it again, and on the teacher's view, until they tick it off. A new goal ticks off the old one.
+  - Goals are the student's words, so `erase_student` deletes them.
+- **Word.** "Word document" on the speech (the student's own, or a teacher's view) downloads it with stress in bold and pauses as a gold slash (`exports.speech_docx`). Empty parts are left out.
+
 ### D-104 The Session: measured medal bands, and a room that moves — Decided (9–10 Nov 2026, Ben)
 
 Ben asked for medals that mean something: the highest score, the median and the standard deviation on each path, rounded to whole numbers.

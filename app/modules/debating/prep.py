@@ -5,8 +5,11 @@ nothing about quality) and rubric scores for quality, given by the student and b
 """
 from __future__ import annotations
 
+import functools
 import json
+import pathlib
 import random
+import re
 
 from app.db import Writer, one, rows
 from app.errors import UserError
@@ -31,8 +34,13 @@ PART_MAX = 1200
 WPM = 130          # speaking rate for the estimated time (stated on the page)
 
 
+# A word has a letter or a digit in it, so the delivery marks (D-105: "/" for a pause, "*word*" for stress) and
+# stray dashes are never counted. The same pattern is in speaking.js and coach.js.
+WORD_RE = re.compile(r"\S*[A-Za-z0-9\u00C0-\u024F]\S*")
+
+
 def words(text: str) -> int:
-    return len((text or "").split())
+    return len(WORD_RE.findall(text or ""))
 
 
 def structure(kind: str, parts: dict) -> dict:
@@ -243,15 +251,42 @@ def cases_for(conn, student_id: int) -> list[dict]:
 
 # ---------- speech drafts ----------
 
+# Template groups (D-105). The group also picks the speech coach's kind, so a debate speech gets the debate
+# techniques (rebuttal, team line) and a Model UN speech the committee ones.
+GROUPS = [("speech", "Speeches"), ("debate", "Debating"), ("mun", "Model UN")]
+SEED_TEMPLATES = pathlib.Path(__file__).resolve().parents[2] / "db" / "seed" / "speech_templates.json"
+
+
+@functools.lru_cache(maxsize=1)
+def template_meta() -> dict:
+    """What the seed file says beyond the speech_template table: each template's group and, per section, the
+    techniques the structure check looks for ("expect": any one of them will do). Read from the file so the
+    templates already in a database get them without a migration. A template a teacher adds is a plain speech."""
+    try:
+        data = json.loads(SEED_TEMPLATES.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return {t["code"]: {"group": t.get("group", "speech"),
+                        "expect": {s["key"]: list(s.get("expect", [])) for s in t.get("sections", [])}} for t in data}
+
+
 def templates(conn, kind: str | None = None) -> list[dict]:
     ts = rows(conn, "SELECT * FROM speech_template WHERE deleted_at IS NULL" + (" AND kind = ?" if kind else "") + " ORDER BY position, id",
               (kind,) if kind else ())
+    meta = template_meta()
     for t in ts:
         try:
             t["sections_l"] = json.loads(t["sections"] or "[]")
         except ValueError:
             t["sections_l"] = []
+        t["group"] = meta.get(t["code"], {}).get("group", "speech")
     return ts
+
+
+def grouped_templates(conn) -> list[tuple[str, str, list[dict]]]:
+    """The prepared templates in their groups, for the "Write a speech" form: [(group, name, templates)]."""
+    ts = templates(conn, "prepared")
+    return [(g, name, [t for t in ts if t["group"] == g]) for g, name in GROUPS if any(t["group"] == g for t in ts)]
 
 
 def get_speech(conn, actor, speech_id: int) -> dict:
@@ -296,11 +331,15 @@ def speech_view(conn, sp: dict) -> dict:
     # Sections a template no longer has stay visible, so nothing a student wrote is hidden by a template edit.
     keys = {s["key"] for s in secs}
     secs = secs + [{"key": k, "label": k.replace("_", " ").capitalize(), "prompt": ""} for k in text if k not in keys]
+    meta = template_meta().get(sp["template_code"], {})
+    expect = meta.get("expect", {})
     for s in secs:
         s["text"] = text.get(s["key"], "")
         s["words"] = words(s["text"])
+        s["expect"] = expect.get(s["key"], [])
     total = sum(s["words"] for s in secs)
-    return {"speech": sp, "template": t, "sections": secs, "words": total, "seconds": round(total / WPM * 60), "wpm": WPM}
+    return {"speech": sp, "template": t, "sections": secs, "words": total, "seconds": round(total / WPM * 60), "wpm": WPM,
+            "coach_kind": meta.get("group", "speech")}
 
 
 def speeches_for(conn, student_id: int) -> list[dict]:
@@ -342,3 +381,40 @@ def overview(conn, students: list[dict]) -> list[dict]:
             c["speech_words"] = words(c["speech_text"])
         s["last_saved"] = max([x["updated_at"] for x in s["cases"] + s["speeches"]], default=None)
     return students
+
+
+# ---------- goals after a rehearsal (D-105) ----------
+
+GOAL_MAX = 200
+# Quick picks for the goal box: things a speaker can try next time. The student can type their own instead.
+GOAL_PICKS = ["Slow down", "Pause after each main point", "Look up from my cards more", "Speak louder",
+              "Cut it to the time", "A stronger ending", "Fewer fillers (um, like)", "Stress the key words"]
+
+
+def goals(conn, speech_id: int) -> list[dict]:
+    return rows(conn, "SELECT * FROM speech_goal WHERE speech_id = ? AND deleted_at IS NULL ORDER BY id DESC", (speech_id,))
+
+
+def current_goal(conn, speech_id: int) -> dict | None:
+    return one(conn, "SELECT * FROM speech_goal WHERE speech_id = ? AND done_at IS NULL AND deleted_at IS NULL "
+                     "ORDER BY id DESC LIMIT 1", (speech_id,))
+
+
+def set_goal(w: Writer, sp: dict, text: str) -> int:
+    """A new goal for next time. Any goal still open on this speech is ticked off: one goal at a time."""
+    text = " ".join((text or "").split())[:GOAL_MAX]
+    if not text:
+        raise UserError("Write one thing to work on next time, or pick one.")
+    n = now_iso()
+    old = current_goal(w.conn, sp["id"])
+    if old:
+        w.update("speech_goal", old["id"], {"done_at": n})
+    return w.insert("speech_goal", {"speech_id": sp["id"], "student_id": sp["student_id"], "goal": text, "created_at": n})
+
+
+def finish_goal(w: Writer, sp: dict, goal_id: int) -> None:
+    g = one(w.conn, "SELECT * FROM speech_goal WHERE id = ? AND speech_id = ? AND deleted_at IS NULL", (goal_id, sp["id"]))
+    if not g:
+        raise UserError("That goal isn't on this speech.", 404)
+    if not g["done_at"]:
+        w.update("speech_goal", g["id"], {"done_at": now_iso()})

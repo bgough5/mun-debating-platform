@@ -26,7 +26,8 @@
     "label": "Point again",
     "prompt": "Come back to your point, in new words, and finish."
    }
-  ]
+  ],
+  "group": "speech"
  },
  {
   "code": "ppf",
@@ -50,7 +51,8 @@
     "label": "Future",
     "prompt": "Where is it going, or where should it go? End here."
    }
-  ]
+  ],
+  "group": "speech"
  },
  {
   "code": "pcs",
@@ -74,7 +76,8 @@
     "label": "Solution",
     "prompt": "What should we do, and why will it work?"
    }
-  ]
+  ],
+  "group": "speech"
  },
  {
   "code": "three",
@@ -98,7 +101,8 @@
     "label": "The world",
     "prompt": "What does it mean for everyone? Finish with a big idea."
    }
-  ]
+  ],
+  "group": "speech"
  },
  {
   "code": "persuasive",
@@ -110,7 +114,12 @@
    {
     "key": "hook",
     "label": "Hook",
-    "prompt": "Grab attention: a question, a surprising fact you can source, or a short story."
+    "prompt": "Grab attention: a question, a surprising fact you can source, or a short story.",
+    "expect": [
+     "question",
+     "numbers",
+     "story"
+    ]
    },
    {
     "key": "position",
@@ -120,29 +129,52 @@
    {
     "key": "point1",
     "label": "First reason",
-    "prompt": "Your strongest reason, with an example or evidence."
+    "prompt": "Your strongest reason, with an example or evidence.",
+    "expect": [
+     "numbers",
+     "source",
+     "story"
+    ]
    },
    {
     "key": "point2",
     "label": "Second reason",
-    "prompt": "Another reason, with an example or evidence."
+    "prompt": "Another reason, with an example or evidence.",
+    "expect": [
+     "numbers",
+     "source",
+     "story"
+    ]
    },
    {
     "key": "point3",
     "label": "Third reason",
-    "prompt": "A third reason, or a deeper look at why it matters."
+    "prompt": "A third reason, or a deeper look at why it matters.",
+    "expect": [
+     "numbers",
+     "source",
+     "story",
+     "emotive"
+    ]
    },
    {
     "key": "counter",
     "label": "The other side",
-    "prompt": "The best argument against you, and your answer to it."
+    "prompt": "The best argument against you, and your answer to it.",
+    "expect": [
+     "contrast"
+    ]
    },
    {
     "key": "call",
     "label": "Call to action",
-    "prompt": "What should the audience do now? End strongly."
+    "prompt": "What should the audience do now? End strongly.",
+    "expect": [
+     "action"
+    ]
    }
-  ]
+  ],
+  "group": "speech"
  },
  {
   "code": "informative",
@@ -154,39 +186,65 @@
    {
     "key": "hook",
     "label": "Hook",
-    "prompt": "Why should they care? Start with something they'll remember."
+    "prompt": "Why should they care? Start with something they'll remember.",
+    "expect": [
+     "question",
+     "numbers",
+     "story"
+    ]
    },
    {
     "key": "preview",
     "label": "Preview",
-    "prompt": "Tell them the two or three things they'll learn."
+    "prompt": "Tell them the two or three things they'll learn.",
+    "expect": [
+     "signpost",
+     "three"
+    ]
    },
    {
     "key": "point1",
     "label": "First idea",
-    "prompt": "Explain it simply, with an example."
+    "prompt": "Explain it simply, with an example.",
+    "expect": [
+     "numbers",
+     "source"
+    ]
    },
    {
     "key": "point2",
     "label": "Second idea",
-    "prompt": "Build on the first, with an example."
+    "prompt": "Build on the first, with an example.",
+    "expect": [
+     "numbers",
+     "source"
+    ]
    },
    {
     "key": "point3",
     "label": "Third idea",
-    "prompt": "The most interesting part, saved for last."
+    "prompt": "The most interesting part, saved for last.",
+    "expect": [
+     "numbers",
+     "source"
+    ]
    },
    {
     "key": "summary",
     "label": "Summary",
-    "prompt": "Remind them of the main ideas in a sentence or two."
+    "prompt": "Remind them of the main ideas in a sentence or two.",
+    "expect": [
+     "signpost",
+     "three"
+    ]
    },
    {
     "key": "close",
     "label": "Close",
     "prompt": "Leave them with a thought or a question."
    }
-  ]
+  ],
+  "group": "speech"
  },
  {
   "code": "story",
@@ -198,7 +256,11 @@
    {
     "key": "hook",
     "label": "Opening moment",
-    "prompt": "Start in the middle of the action: where were you, what was happening?"
+    "prompt": "Start in the middle of the action: where were you, what was happening?",
+    "expect": [
+     "question",
+     "story"
+    ]
    },
    {
     "key": "situation",
@@ -208,7 +270,10 @@
    {
     "key": "challenge",
     "label": "The challenge",
-    "prompt": "What went wrong, or what was hard?"
+    "prompt": "What went wrong, or what was hard?",
+    "expect": [
+     "emotive"
+    ]
    },
    {
     "key": "turn",
@@ -218,14 +283,19 @@
    {
     "key": "lesson",
     "label": "The lesson",
-    "prompt": "What did you learn, and why does it matter to the audience?"
+    "prompt": "What did you learn, and why does it matter to the audience?",
+    "expect": [
+     "inclusive",
+     "direct"
+    ]
    },
    {
     "key": "close",
     "label": "Close",
     "prompt": "Link back to your opening moment."
    }
-  ]
+  ],
+  "group": "speech"
  },
  {
   "code": "tribute",
@@ -247,19 +317,28 @@
    {
     "key": "qualities",
     "label": "What makes them special",
-    "prompt": "Two or three qualities, each with a short story or example."
+    "prompt": "Two or three qualities, each with a short story or example.",
+    "expect": [
+     "three",
+     "story"
+    ]
    },
    {
     "key": "impact",
     "label": "Their impact",
-    "prompt": "What difference have they made to others?"
+    "prompt": "What difference have they made to others?",
+    "expect": [
+     "story",
+     "emotive"
+    ]
    },
    {
     "key": "thanks",
     "label": "Thanks and close",
     "prompt": "Say thank you directly, and finish with a warm line."
    }
-  ]
+  ],
+  "group": "speech"
  },
  {
   "code": "free",
@@ -272,6 +351,579 @@
     "key": "speech",
     "label": "Your speech",
     "prompt": "Leave a blank line between paragraphs: each paragraph starts a new cue card."
+   }
+  ],
+  "group": "speech"
+ },
+ {
+  "code": "monroe",
+  "name": "Motivated sequence",
+  "kind": "prepared",
+  "position": 15,
+  "group": "speech",
+  "blurb": "Five steps from attention to action: the classic shape for a speech that asks people to do something.",
+  "sections": [
+   {
+    "key": "attention",
+    "label": "Attention",
+    "prompt": "Make them look up: a question, a surprising fact you can source, or a moment from a story.",
+    "expect": [
+     "question",
+     "numbers",
+     "story"
+    ]
+   },
+   {
+    "key": "need",
+    "label": "The need",
+    "prompt": "Show the problem is real and close to them. Who does it affect, and how badly?",
+    "expect": [
+     "numbers",
+     "source",
+     "story"
+    ]
+   },
+   {
+    "key": "satisfaction",
+    "label": "The answer",
+    "prompt": "Your solution, explained simply. How does it fix the need?",
+    "expect": [
+     "signpost"
+    ]
+   },
+   {
+    "key": "visual",
+    "label": "Picture it",
+    "prompt": "Help them see the future: what changes if they act, and what happens if they don't?",
+    "expect": [
+     "contrast",
+     "emotive",
+     "direct"
+    ]
+   },
+   {
+    "key": "action",
+    "label": "Action",
+    "prompt": "Say exactly what you want them to do, and when. Make the first step easy.",
+    "expect": [
+     "action"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "problem",
+  "name": "Problem and solution",
+  "kind": "prepared",
+  "position": 16,
+  "group": "speech",
+  "blurb": "Name a problem, show why it matters, and argue for one fix.",
+  "sections": [
+   {
+    "key": "hook",
+    "label": "Hook",
+    "prompt": "Open with the problem in a single image, number or question.",
+    "expect": [
+     "question",
+     "numbers",
+     "story"
+    ]
+   },
+   {
+    "key": "problem",
+    "label": "The problem",
+    "prompt": "What is wrong, and how do we know? Give evidence you can source.",
+    "expect": [
+     "numbers",
+     "source"
+    ]
+   },
+   {
+    "key": "why",
+    "label": "Why it matters",
+    "prompt": "Who is hurt by it, and what happens if nothing changes?",
+    "expect": [
+     "emotive",
+     "story"
+    ]
+   },
+   {
+    "key": "solution",
+    "label": "The solution",
+    "prompt": "Your fix, step by step. Why will it work?",
+    "expect": [
+     "signpost",
+     "three"
+    ]
+   },
+   {
+    "key": "objection",
+    "label": "The doubt",
+    "prompt": "The best reason someone might say no, and your answer.",
+    "expect": [
+     "contrast"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "Bring it back to your hook and ask for support.",
+    "expect": [
+     "action",
+     "inclusive"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "deb_first_aff",
+  "name": "First affirmative",
+  "kind": "prepared",
+  "position": 30,
+  "group": "debate",
+  "blurb": "Open the debate: define the motion, set out your team's case, and give the first arguments.",
+  "sections": [
+   {
+    "key": "open",
+    "label": "Opening",
+    "prompt": "Greet the adjudicator and audience, and say the motion.",
+    "expect": [
+     "signpost"
+    ]
+   },
+   {
+    "key": "definition",
+    "label": "Definition",
+    "prompt": "What the key words of the motion mean, in plain terms and fair to both sides."
+   },
+   {
+    "key": "teamline",
+    "label": "Team line",
+    "prompt": "Your team's case in one sentence. You'll repeat it.",
+    "expect": [
+     "teamline"
+    ]
+   },
+   {
+    "key": "split",
+    "label": "Team split",
+    "prompt": "What you'll argue, and what your second speaker will argue.",
+    "expect": [
+     "signpost"
+    ]
+   },
+   {
+    "key": "arg1",
+    "label": "First argument",
+    "prompt": "Claim, reason, evidence, and why it proves the motion.",
+    "expect": [
+     "numbers",
+     "source",
+     "story"
+    ]
+   },
+   {
+    "key": "arg2",
+    "label": "Second argument",
+    "prompt": "Another claim, reason and evidence.",
+    "expect": [
+     "numbers",
+     "source",
+     "story"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "Sum up your arguments and repeat the team line.",
+    "expect": [
+     "teamline",
+     "signpost"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "deb_first_neg",
+  "name": "First negative",
+  "kind": "prepared",
+  "position": 31,
+  "group": "debate",
+  "blurb": "Answer the definition, rebut the first affirmative, then open your own case.",
+  "sections": [
+   {
+    "key": "open",
+    "label": "Opening",
+    "prompt": "Greet the adjudicator and audience.",
+    "expect": [
+     "signpost"
+    ]
+   },
+   {
+    "key": "definition",
+    "label": "The definition",
+    "prompt": "Accept their definition, or explain briefly and fairly why it needs changing."
+   },
+   {
+    "key": "rebuttal",
+    "label": "Rebuttal",
+    "prompt": "Their biggest argument: say what they said, then why it's wrong.",
+    "expect": [
+     "rebuttal",
+     "contrast"
+    ]
+   },
+   {
+    "key": "teamline",
+    "label": "Team line",
+    "prompt": "Your team's case in one sentence.",
+    "expect": [
+     "teamline"
+    ]
+   },
+   {
+    "key": "split",
+    "label": "Team split",
+    "prompt": "What you'll argue, and what your second speaker will argue.",
+    "expect": [
+     "signpost"
+    ]
+   },
+   {
+    "key": "arg1",
+    "label": "First argument",
+    "prompt": "Claim, reason, evidence, and why it disproves the motion.",
+    "expect": [
+     "numbers",
+     "source",
+     "story"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "Sum up and repeat the team line.",
+    "expect": [
+     "teamline"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "deb_second",
+  "name": "Second speaker",
+  "kind": "prepared",
+  "position": 32,
+  "group": "debate",
+  "blurb": "Rebut, rebuild your team's case, and bring the main new arguments.",
+  "sections": [
+   {
+    "key": "rebuttal",
+    "label": "Rebuttal",
+    "prompt": "Take on the other side's strongest points first. Name each one, then answer it.",
+    "expect": [
+     "rebuttal",
+     "contrast"
+    ]
+   },
+   {
+    "key": "rebuild",
+    "label": "Rebuild",
+    "prompt": "Where they attacked your first speaker, show why your case still stands."
+   },
+   {
+    "key": "teamline",
+    "label": "Team line",
+    "prompt": "Remind the room of your team line.",
+    "expect": [
+     "teamline"
+    ]
+   },
+   {
+    "key": "arg1",
+    "label": "New argument",
+    "prompt": "Your first new argument: claim, reason, evidence.",
+    "expect": [
+     "numbers",
+     "source",
+     "story"
+    ]
+   },
+   {
+    "key": "arg2",
+    "label": "Another argument",
+    "prompt": "A second new argument, or a deeper example.",
+    "expect": [
+     "numbers",
+     "source",
+     "story"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "Sum up what your team has now proved.",
+    "expect": [
+     "signpost",
+     "teamline"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "deb_third",
+  "name": "Third speaker",
+  "kind": "prepared",
+  "position": 33,
+  "group": "debate",
+  "blurb": "No new arguments: rebut by themes and show why your side has won.",
+  "sections": [
+   {
+    "key": "open",
+    "label": "Opening",
+    "prompt": "Say how you'll sum up: the two or three questions the debate came down to.",
+    "expect": [
+     "signpost",
+     "three"
+    ]
+   },
+   {
+    "key": "theme1",
+    "label": "First clash",
+    "prompt": "The first big disagreement. What did each side say, and why does yours win?",
+    "expect": [
+     "rebuttal",
+     "contrast"
+    ]
+   },
+   {
+    "key": "theme2",
+    "label": "Second clash",
+    "prompt": "The second disagreement, the same way.",
+    "expect": [
+     "rebuttal",
+     "contrast"
+    ]
+   },
+   {
+    "key": "theme3",
+    "label": "Third clash",
+    "prompt": "A third if you need it, or what the other side never answered.",
+    "expect": [
+     "rebuttal",
+     "contrast"
+    ]
+   },
+   {
+    "key": "summary",
+    "label": "Your case",
+    "prompt": "Your team's case in brief. Remember: no new arguments now.",
+    "expect": [
+     "teamline",
+     "signpost"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "Why the motion stands or falls, and a strong last line.",
+    "expect": [
+     "teamline",
+     "emotive"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "deb_reply",
+  "name": "Reply speech",
+  "kind": "prepared",
+  "position": 34,
+  "group": "debate",
+  "blurb": "Half the length, no new material: a biased summary of the whole debate, from your side.",
+  "sections": [
+   {
+    "key": "open",
+    "label": "Opening",
+    "prompt": "What the debate came down to, in a sentence.",
+    "expect": [
+     "signpost"
+    ]
+   },
+   {
+    "key": "them",
+    "label": "Their case",
+    "prompt": "What the other side tried to prove, and where it fell short.",
+    "expect": [
+     "contrast"
+    ]
+   },
+   {
+    "key": "us",
+    "label": "Our case",
+    "prompt": "What your team proved, and why it held up.",
+    "expect": [
+     "teamline"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "Why your side has won the debate.",
+    "expect": [
+     "teamline"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "mun_opening",
+  "name": "Opening speech",
+  "kind": "prepared",
+  "position": 40,
+  "group": "mun",
+  "blurb": "Your country's first words in committee: where it stands and what it wants from the resolution.",
+  "sections": [
+   {
+    "key": "address",
+    "label": "Address",
+    "prompt": "Thank the Chair and greet the delegates.",
+    "expect": [
+     "diplomatic"
+    ]
+   },
+   {
+    "key": "stake",
+    "label": "Why it matters to us",
+    "prompt": "Why this issue matters to your country: a fact, a figure or a recent event you can source.",
+    "expect": [
+     "numbers",
+     "source"
+    ]
+   },
+   {
+    "key": "position",
+    "label": "Our position",
+    "prompt": "What your country believes should happen. Speak as the delegation, not as yourself."
+   },
+   {
+    "key": "asks",
+    "label": "What we want",
+    "prompt": "Two or three things your country wants in the resolution.",
+    "expect": [
+     "three",
+     "clauses"
+    ]
+   },
+   {
+    "key": "partners",
+    "label": "Working together",
+    "prompt": "Who you'd like to work with, and an invitation to talk.",
+    "expect": [
+     "action"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "A strong last line, and yield the floor.",
+    "expect": [
+     "diplomatic"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "mun_reply",
+  "name": "Right of reply",
+  "kind": "prepared",
+  "position": 41,
+  "group": "mun",
+  "blurb": "A short, polite answer when another delegation has spoken about your country.",
+  "sections": [
+   {
+    "key": "address",
+    "label": "Address",
+    "prompt": "Thank the Chair for the right of reply.",
+    "expect": [
+     "diplomatic"
+    ]
+   },
+   {
+    "key": "said",
+    "label": "What was said",
+    "prompt": "Say fairly what the other delegation claimed."
+   },
+   {
+    "key": "answer",
+    "label": "Our answer",
+    "prompt": "Correct the record calmly, with a fact you can source.",
+    "expect": [
+     "source",
+     "numbers",
+     "contrast"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "Restate your country's position and yield.",
+    "expect": [
+     "diplomatic"
+    ]
+   }
+  ]
+ },
+ {
+  "code": "mun_amend",
+  "name": "Speech for an amendment",
+  "kind": "prepared",
+  "position": 42,
+  "group": "mun",
+  "blurb": "Persuade the committee to change one clause of the resolution.",
+  "sections": [
+   {
+    "key": "address",
+    "label": "Address",
+    "prompt": "Thank the Chair and greet the committee.",
+    "expect": [
+     "diplomatic"
+    ]
+   },
+   {
+    "key": "clause",
+    "label": "The clause",
+    "prompt": "Which clause you want to change, and what your change says.",
+    "expect": [
+     "clauses"
+    ]
+   },
+   {
+    "key": "why",
+    "label": "Why change it",
+    "prompt": "What goes wrong with the clause as it stands, and how your change fixes it.",
+    "expect": [
+     "contrast",
+     "numbers",
+     "source"
+    ]
+   },
+   {
+    "key": "support",
+    "label": "Who gains",
+    "prompt": "Why other delegations, not just yours, should vote for it.",
+    "expect": [
+     "action"
+    ]
+   },
+   {
+    "key": "close",
+    "label": "Close",
+    "prompt": "Ask for a yes vote and yield.",
+    "expect": [
+     "action",
+     "diplomatic"
+    ]
    }
   ]
  }
