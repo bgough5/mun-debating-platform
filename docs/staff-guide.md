@@ -112,7 +112,7 @@ The Debating page leads with two classroom tools and the students' preparation. 
 **What students can do on their own** (their **Prep and practise** page):
 - **Debate case:** pick a motion and a side; write a team line, a definition, and arguments in four parts (claim, reasoning, example, impact).
 - **Rebuttal:** for every motion in the bank, the other side's three likely arguments are listed; students rebut each in four steps (they say, but, because, so), and add arguments they expect. The listed arguments are starting points written for the platform, labelled as not evidence; edit them under Admin → Likely arguments for each motion.
-- **Speeches:** four prepared-speech structures (persuasive, informative, personal story, tribute) with a prompt for each part, a live word count and speaking-time estimate, a rehearsal view and printable cue cards.
+- **Speeches:** fifteen prepared-speech structures in three groups. **Speeches:** persuasive, informative, personal story, tribute, motivated sequence, problem and solution, and write it your way. **Debating:** first affirmative, first negative, second speaker, third speaker and reply. **Model UN:** opening speech, right of reply and a speech for an amendment. Each has a prompt for each part, a live word count and speaking-time estimate, a rehearsal view and printable cue cards (D-105).
 - **Practise a speech:** impromptu (a topic from the bank, thinking time on a structure card, then the speech), prepared (rehearse their own speech) or a rebuttal drill (answer one likely argument in a minute). Bells ring as in class. They score themselves and save it; you can comment under **Practice speeches**.
 
 Topics, templates and likely arguments are all editable under Admin (Debating group).
@@ -157,6 +157,17 @@ Their writing saves itself every 30 seconds and when they leave the page. The pa
 **Debate teams:** students on the same side of a class debate see each other's arguments and speeches (read-only), with a flag on arguments that look alike, so they can split the points before the debate. The other side can't see them. On the debate's page, **Teams' preparation** shows both sides to you, with a comment box for each team; each team sees only its own comment.
 
 **Rehearsing:** from their cue cards, students press **Rehearse with these cards**: one card at a time, a timer and bells, and the arrow keys or a clicker to move on.
+
+**Writing and rehearsing a prepared speech** (D-105, D-106):
+- **A check for each part:** the speech coach's Check tab lists each part of the structure and what it usually has (a hook: a question, a figure or a story; a rebuttal: naming what the other side said). It is advice, and any one will do.
+- **Delivery marks:** students type `/` where they'll pause and `*word*` for a word to stress, or use the two buttons under the title. The marks show when they rehearse, on the teleprompter, on full cue cards and in Word, and never count as words.
+- **Teleprompter:** Rehearse → **Teleprompter** scrolls the whole speech past a gold line at a chosen pace. It can start the timer too, and has a full-screen mode.
+- **Record yourself:** on Rehearse, students can record a run-through and listen back. The recording stays in the browser and never reaches the platform; they can save it to the laptop. The first time, the browser asks to use the microphone.
+- **After you rehearse:** seven ticks ("I paused after my main points" …) and one goal for next time. You see their latest ticks and goal on their speech.
+- **Drafts:** **Save as a draft** keeps a copy; **Drafts and compare** shows what changed between any two, and they can go back to one. You can read their drafts from their speech.
+- **Word:** students and teachers can download a speech as a Word document.
+
+**Your feedback on a speech** (Student preparation → a student's speech): **Comment on …** under any part, or choose one paragraph of it; the student sees your comment under that part as they write. At the bottom, score the written speech on its rubric (structure, ideas and evidence, language, audience and purpose; 1–5 with descriptors) and add an overall comment.
 
 **Student preparation** (Debating page): choose a saved group, a year level or everyone to see each student's cases, speeches, how much of their speech is written and when they last saved.
 
