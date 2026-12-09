@@ -127,3 +127,41 @@ def table_docx(title: str, headers: list[str], rows: list[list], subtitle: str =
         for i, v in enumerate(r):
             cells[i].text = "" if v is None else str(v)
     return docx_bytes(doc)
+
+
+def speech_docx(view: dict, goal: str = "") -> bytes:
+    """A student's prepared speech as a Word document (D-105): their own words, part by part, with the delivery
+    marks kept (stress in bold, pauses as a gold slash) so it prints the way they rehearse it."""
+    from app.web.delivery import counts, runs
+    sp, t = view["speech"], view["template"]
+    m, s = divmod(int(view["seconds"]), 60)
+    tm, ts = divmod(int(sp["target_seconds"]), 60)
+    doc = _doc(sp["title"], f"{t['name'] if t else 'Speech'} · {view['words']} words, about {m}:{s:02d} at "
+                            f"{view['wpm']} words a minute · target {tm}:{ts:02d}")
+    many = len(view["sections"]) > 1
+    marks = {"stress": 0, "pause": 0}
+    for sec in view["sections"]:
+        text = (sec["text"] or "").replace("\r\n", "\n")
+        if not text.strip():
+            continue
+        if many:
+            doc.add_heading(sec["label"], level=2)
+        for k, v in counts(text).items():
+            marks[k] += v
+        for para in [p.strip() for p in text.split("\n\n") if p.strip()]:
+            out = doc.add_paragraph()
+            for piece, kind in runs(" ".join(para.split())):
+                r = out.add_run(piece)
+                if kind == "stress":
+                    r.bold = True
+                elif kind in ("pause", "long"):
+                    r.bold = True
+                    r.font.color.rgb = _rgb("gold-text")
+    if goal:
+        doc.add_heading("Working on", level=2)
+        doc.add_paragraph(goal)
+    if marks["stress"] or marks["pause"]:
+        note = doc.add_paragraph("Delivery marks: / pause, // long pause, bold words to stress.")
+        note.runs[0].italic = True
+    return docx_bytes(doc)
+

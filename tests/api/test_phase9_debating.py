@@ -63,7 +63,7 @@ def test_every_motion_has_three_likely_arguments_a_side_and_the_new_content_is_s
     assert len(counts) >= 120 and all(c["aff"] == 3 and c["neg"] == 3 for c in counts)
     assert db_one(app, "SELECT COUNT(*) AS n FROM impromptu_topic")["n"] >= 100
     kinds = {t["code"]: t["kind"] for t in db_rows(app, "SELECT code, kind FROM speech_template")}
-    assert sum(k == "impromptu" for k in kinds.values()) == 4 and sum(k == "prepared" for k in kinds.values()) == 5     # + "Write it your way" (D-087)
+    assert sum(k == "impromptu" for k in kinds.values()) == 4 and sum(k == "prepared" for k in kinds.values()) == 15     # + "Write it your way" (D-087) + 10 more (D-105)
     for code in ("argument_written", "rebuttal_written"):
         assert db_one(app, "SELECT COUNT(*) AS n FROM rubric_criterion rc JOIN rubric r ON r.id = rc.rubric_id WHERE r.code = ?", (code,))["n"] == 4
 

@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% from "_macros.html" import hidden_csrf, breadcrumb, empty_state %}
+{% block content %}
+{% if staff %}
+{{ breadcrumb([("Debating", "/debating"), ("Student preparation", "/debating/prep?class_id=" ~ student.class_id), (student.name ~ ": " ~ speech.title, base), ("Drafts", None)]) }}
+{% else %}
+{{ breadcrumb([("Prep and practise", "/me/prep"), (speech.title, base), ("Drafts", None)]) }}
+{% endif %}
+<h1>{{ icon("history") }} {{ title }}</h1>
+<p class="lede">{% if staff %}The drafts {{ student.first_name }} saved of this speech. Compare any two to see what changed: added words are underlined in green, cut words struck through.{% else %}Every draft you saved of this speech. Compare any two to see what changed, or go back to one: what you have now is saved as a draft first, so nothing is lost.{% endif %}</p>
+{% if not versions %}
+{{ empty_state("No drafts saved yet.", "On the speech, press “Save as a draft” when you reach a version worth keeping." if not staff else "Drafts appear here when the student saves one.", icon_name="history") }}
+{% else %}
+<div class="table-wrap" tabindex="0" role="region" aria-label="Saved drafts"><table><thead><tr><th scope="col">Draft</th><th scope="col">Saved</th><th scope="col">Words</th><th scope="col"><span class="visually-hidden">Actions</span></th></tr></thead><tbody>
+{% for v in versions %}<tr><td>{{ v.label }}</td><td>{{ v.created_at|when }}</td><td>{{ v.words }}</td>
+  <td><div class="row">
+    <a class="button secondary small" href="{{ base }}/drafts?a={{ v.id }}&amp;b=now">Compare with now<span class="visually-hidden">: {{ v.label }}</span></a>
+    {% if not staff %}
+    <form method="post" action="{{ base }}/drafts/{{ v.id }}/restore">{{ hidden_csrf(csrf) }}<button type="submit" class="secondary small">Go back to this<span class="visually-hidden">: {{ v.label }}</span></button></form>
+    <form method="post" action="{{ base }}/drafts/{{ v.id }}/delete">{{ hidden_csrf(csrf) }}<button type="submit" class="link">Delete<span class="visually-hidden"> {{ v.label }}</span></button></form>
+    {% endif %}
+  </div></td></tr>{% endfor %}
+</tbody></table></div>
+
+<form method="get" action="{{ base }}/drafts" class="row compare-form" aria-label="Choose two versions to compare">
+  <div class="field"><label for="cmp-a">From</label><select id="cmp-a" name="a">{% for v in versions %}<option value="{{ v.id }}" {% if cmp and cmp.a == v.id|string %}selected{% endif %}>{{ v.label }}</option>{% endfor %}<option value="now" {% if cmp and cmp.a == 'now' %}selected{% endif %}>Now</option></select></div>
+  <div class="field"><label for="cmp-b">To</label><select id="cmp-b" name="b"><option value="now" {% if not cmp or cmp.b == 'now' %}selected{% endif %}>Now</option>{% for v in versions %}<option value="{{ v.id }}" {% if cmp and cmp.b == v.id|string %}selected{% endif %}>{{ v.label }}</option>{% endfor %}</select></div>
+  <button type="submit" class="secondary">Compare</button>
+</form>
+
+{% if cmp %}
+<section aria-labelledby="h-cmp" class="card" data-compare>
+  <h2 id="h-cmp">From {{ cmp.a_label }} to {{ cmp.b_label }}</h2>
+  <p class="small muted">{{ cmp.a_words }} words → {{ cmp.b_words }} words.</p>
+  {% for part in cmp.parts %}
+  <h3 class="h4">{{ part.label }} <span class="small muted">{% if part.same %}· no change{% else %}· {% if part.added %}+{{ part.added }} word{{ 's' if part.added != 1 }}{% endif %}{% if part.added and part.cut %}, {% endif %}{% if part.cut %}−{{ part.cut }} word{{ 's' if part.cut != 1 }}{% endif %}{% if not part.added and not part.cut %}changed punctuation or spacing{% endif %}{% endif %}</span></h3>
+  <p class="diff">{% for op, t in part.diff %}{% if op == 'add' %}<ins><span class="visually-hidden">[added] </span>{{ t }}</ins>{% elif op == 'cut' %}<del><span class="visually-hidden">[cut] </span>{{ t }}</del>{% else %}{{ t }}{% endif %}{% endfor %}</p>
+  {% else %}<p class="muted">Both versions are empty.</p>{% endfor %}
+</section>
+{% endif %}
+{% endif %}
+<p><a href="{{ base }}">{{ icon("undo") }} Back to the speech</a></p>
+{% endblock %}

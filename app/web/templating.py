@@ -80,9 +80,11 @@ def mmss(seconds) -> str:
 
 
 from app.web.coach import coach_config  # noqa: E402  (the speech coach, D-100)
+from app.web.delivery import marked as delivery_marks  # noqa: E402  (delivery marks, D-105)
 env.globals.update(icon=icon, coach_config=coach_config)
 env.filters.update(quality=quality_badge, stance=stance_badge, position=position_label, pct=pct, num=num, when=short_time, mmss=mmss,
-                   safe_svg=safe_svg)    # stored flag markup: allowlisted SVG only (S-5, D-083)
+                   safe_svg=safe_svg,    # stored flag markup: allowlisted SVG only (S-5, D-083)
+                   delivery=delivery_marks)   # a speech with its "/" pauses and *stress* shown: escaped first (D-105)
 
 
 def today_long() -> str:

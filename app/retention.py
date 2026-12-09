@@ -133,6 +133,14 @@ def erase_student(w, student_id: int) -> dict:
         conn.execute(f"DELETE FROM prep_point WHERE case_id IN ({marks})", tuple(cases))
     conn.execute("DELETE FROM prep_case WHERE student_id = ?", (student_id,))
     counts["prep_case"] = len(cases)
+    # Goals after a rehearsal (D-105), drafts and self-review ticks (D-106) are the student's own; teachers' comments on
+    # their speeches are about them. All hang off the speeches, so they go first.
+    for table in ("speech_goal", "speech_version", "speech_review"):
+        counts[table] = len(take(table, "student_id = ?", (student_id,)))
+        conn.execute(f"DELETE FROM {table} WHERE student_id = ?", (student_id,))
+    own = "speech_id IN (SELECT id FROM prep_speech WHERE student_id = ?)"
+    counts["speech_comment"] = len(take("speech_comment", own, (student_id,)))
+    conn.execute(f"DELETE FROM speech_comment WHERE {own}", (student_id,))
     counts["prep_speech"] = len(take("prep_speech", "student_id = ?", (student_id,)))
     conn.execute("DELETE FROM prep_speech WHERE student_id = ?", (student_id,))
     # Class debates and speaking rounds (D-075): the place in the running order stays, without the name or comment.

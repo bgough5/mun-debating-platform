@@ -16,7 +16,7 @@
   <p class="pc-top"><span>{{ speech_title[:60] }}</span><span>{{ first + loop.index }} / {{ cards|length }}</span></p>
   {% if c.heading %}<h2 class="pc-head">{{ c.heading }}</h2>{% endif %}
   {% if mode == 'dots' %}<ul class="pc-dots">{% for line in c.body.splitlines() if line.strip() %}<li>{{ line.strip().lstrip('-•* ') }}</li>{% endfor %}</ul>
-  {% else %}{% for para in c.paras if para.strip() %}<p class="pc-text">{{ para.strip() }}</p>{% endfor %}{% endif %}
+  {% else %}{% for para in c.paras if para.strip() %}<p class="pc-text">{{ para.strip()|delivery }}</p>{% endfor %}{% endif %}
 </section>
 {% endfor %}
 </div>
