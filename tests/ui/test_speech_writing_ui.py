@@ -52,11 +52,37 @@ def test_each_part_says_what_it_usually_needs_and_marks_go_in_with_the_buttons(p
     assert not axe(page, "speech_structure_check")
 
 
+def test_saving_and_leaving_at_once_still_keeps_the_writing(page, live):
+    # A Save click followed straight away by leaving (a closed lid, a quick click elsewhere) must not lose the speech:
+    # the form stays dirty until the save is answered, so leaving sends it with keepalive.
+    sid = start(page, live, "free", "Leaving")
+    page.fill("textarea[name=sec_speech]", "Kept even though I left at once.")
+    dropped = []
+
+    def drop_the_click_save(route):
+        # The Save click's own request is lost (the lid shut while it was on its way); autosaves go through.
+        if route.request.method == "POST" and "autosave" not in (route.request.post_data or "") and not dropped:
+            dropped.append(1)
+            route.abort()
+        else:
+            route.continue_()
+    page.route(re.compile(rf"/me/prep/speeches/{sid}$"), drop_the_click_save)
+    page.click("button:has-text('Save')", no_wait_after=True)
+    page.wait_for_timeout(300)
+    assert dropped
+    page.goto(live.url + "/me")
+    for _ in range(50):
+        if "Kept even though" in q(live, "SELECT sections FROM prep_speech WHERE id = ?", (sid,))[0]["sections"]:
+            break
+        page.wait_for_timeout(100)
+    assert "Kept even though" in q(live, "SELECT sections FROM prep_speech WHERE id = ?", (sid,))[0]["sections"]
+
+
 def test_the_teleprompter_scrolls_at_a_speaking_pace_and_starts_the_timer(page, live):
     sid = start(page, live, "free", "Prompter")
     page.fill("textarea[name=sec_speech]", "\n\n".join(f"Paragraph {i}: our school needs more *trees* / and more shade for everyone." for i in range(40)))
-    page.click("button:has-text('Save')")
-    page.wait_for_load_state()
+    with page.expect_response(lambda r: r.request.method == "POST" and f"/speeches/{sid}" in r.url):
+        page.click("button:has-text('Save')")
     page.goto(live.url + f"/me/prep/speeches/{sid}/rehearse?view=prompter")
     page.wait_for_selector("[data-prompter]")
     assert page.locator(".prompter-text .dm-stress").count() == 40

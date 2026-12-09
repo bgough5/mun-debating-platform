@@ -300,8 +300,15 @@
       Math.max(0, Math.min(AUTOSAVE_IDLE_MS, form.__firstDirty + AUTOSAVE_MAX_MS - now)));
   });
   document.addEventListener("submit", function (e) {
-    if (e.target && e.target.matches && e.target.matches("form[data-autosave]")) { e.target.__dirty = false; clearTimeout(e.target.__idle); }
+    // A Save click only stops the timer: the form stays dirty until the save is answered, so leaving the page while it
+    // is still on its way (a closed lid, a quick click elsewhere) still sends the writing with keepalive.
+    if (e.target && e.target.matches && e.target.matches("form[data-autosave]")) clearTimeout(e.target.__idle);
   }, true);
+  document.addEventListener("htmx:afterRequest", function (e) {
+    var f = e.detail && e.detail.elt;
+    f = f && f.closest && f.closest("form[data-autosave]");
+    if (f && e.detail.successful && !f.__saving) { f.__dirty = false; f.__firstDirty = 0; }
+  });
   window.socAutosaveNow = function () {
     document.querySelectorAll("form[data-autosave]").forEach(function (f) { autosave(f, false); });
   };
