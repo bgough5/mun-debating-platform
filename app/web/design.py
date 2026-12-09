@@ -19,9 +19,9 @@ TOKENS = {
     "green-dk": "#0E4220",
     "gold": "#A98B00",          # College Gold: heading bars, rules and the footer hairline; never text (3.3:1)
     "gold-lt": "#D8B638",       # gold on maroon (eyebrows on dark panels)
-    "cream": "#FFFFFF",         # the page (kept as a name for older rules: it is white now)
+    "cream": "#FBFAF7",         # the page: a warm off-white canvas (Carnival facelift, 9 Dec 2026)
     "card": "#FFFFFF",          # cards, tables, inputs
-    "panel": "#F7F7F7",         # quiet panels, alternate table rows
+    "panel": "#F4F1EA",         # quiet panels, hovered table rows (warm, so it shows on the canvas)
     "grey": "#EDEDED",          # neutral blocks
     "ink": "#262626",           # all primary text
     "gold-text": "#7A6206",     # the rare gold-coloured word on white (5.9:1)
@@ -29,6 +29,12 @@ TOKENS = {
     "line": "#DDDDDD",          # hairline dividers (decorative; never the only sign of a control)
     "control": "#858585",       # input and control borders: 3:1 on white and panel
     "white": "#FFFFFF",
+    # Carnival facelift (9 Dec 2026): hairlines, a darker gold ink for small gold words, and one colour per club.
+    "hairline": "#E4DFD3",      # the thin rules between sections and table rows (decorative)
+    "gold-ink": "#6B5600",      # small gold-coloured text: eyebrows, page markers (7:1 on the canvas)
+    "club-mun": "#621723",      # Model UN's colour: the header band, eyebrows and its door (the College Maroon)
+    "club-deb": "#004D3A",      # Debating's colour: the deep green
+    "club-deb-dk": "#003528",   # hover of the Debating green
     # Tints carry boxes, not pages
     "ok-bg": "#E8EFE9", "err-bg": "#F4EBEC", "warn-bg": "#F6F1DC", "info-bg": "#F7F7F7",
     "yes-bg": "#E8EFE9", "no-bg": "#F4EBEC", "abs-bg": "#EDEDED", "unk-bg": "#F7F7F7",
@@ -71,6 +77,17 @@ PAIRS = [
     ("maroon", "cream", TEXT, "links"), ("maroon", "card", TEXT, "links on cards, secondary buttons"), ("maroon", "panel", TEXT, "links on panels"),
     ("white", "maroon", TEXT, "primary button, table header row"), ("white", "maroon-dk", TEXT, "primary button hover"),
     ("gold-lt", "maroon", TEXT, "gold eyebrow on maroon"),
+    # Carnival facelift: the canvas, club colours as eyebrows, buttons and the header band, small gold ink
+    ("gold-ink", "cream", TEXT, "eyebrow labels on the canvas"), ("gold-ink", "card", TEXT, "eyebrow labels on white"), ("gold-ink", "panel", TEXT, "eyebrow labels on panels"),
+    ("gold-ink", "warn-bg", TEXT, "gold ink on a notice"),
+    ("club-mun", "cream", TEXT, "Model UN eyebrows and door on the canvas"), ("club-mun", "panel", TEXT, "Model UN accent on panels"),
+    ("club-deb", "cream", TEXT, "Debating eyebrows and door on the canvas"), ("club-deb", "card", TEXT, "Debating accent on white"), ("club-deb", "panel", TEXT, "Debating accent on panels"),
+    ("white", "club-deb", TEXT, "Debating solid button"), ("white", "club-deb-dk", TEXT, "Debating button hover"),
+    ("club-deb", "ok-bg", TEXT, "Debating accent on a tint"), ("club-mun", "err-bg", TEXT, "Model UN accent on a tint"),
+    ("club-mun", "cream", UI, "Model UN header band (non-text)"), ("club-deb", "cream", UI, "Debating header band (non-text)"),
+    ("gold", "cream", UI, "neutral header band and nav underline (non-text)"),
+    ("muted", "cream", TEXT, "quiet nav and breadcrumbs on the canvas"), ("ink", "cream", TEXT, "headings on the canvas"),
+    ("green-dk", "cream", TEXT, "success text on the canvas"),
     ("white", "green", TEXT, "success button"),
     ("green", "cream", TEXT, "'for' text"), ("green-dk", "ok-bg", TEXT, "success message"),
     ("gold-text", "cream", TEXT, "gold text on the page"), ("gold-text", "card", TEXT, "gold text on cards"),

@@ -1,13 +1,13 @@
 {% extends "core/door_base.html" %}
 {% block main %}
-<nav class="s-door-grid" aria-label="Model UN">
-  <section class="s-door" aria-labelledby="h-play"><h2 id="h-play">Play The Session</h2>
+<div class="door-grid" role="group" aria-label="Model UN">
+  <section class="s-door mun sub" aria-labelledby="h-play"><p class="eyebrow">On your own</p><h2 id="h-play">Play The Session</h2>
     <p>A campaign for one: draft a resolution, win the room and pass it at the Summit. No sign-in needed.</p>
-    <a class="s-btn huge" href="/session/new?quick=1" hx-boost="false">Play The Session</a>
-    <a class="s-door-more" href="/session" hx-boost="false">The Session's title screen</a></section>
-  <section class="s-door" aria-labelledby="h-class"><h2 id="h-class">Class Model UN</h2>
+    <p class="actions"><a class="button big" href="/session/new?quick=1" hx-boost="false">Play The Session</a>
+    <a class="door-more" href="/session" hx-boost="false">The Session's title screen</a></p></section>
+  <section class="s-door mun sub" aria-labelledby="h-class"><p class="eyebrow">With your class</p><h2 id="h-class">Class Model UN</h2>
     <p>Your class's committee: your country, your prep, the live room. {% if student %}You are signed in.{% else %}Sign in with the code on your card.{% endif %}</p>
-    <a class="s-btn huge" href="{{ '/me?club=mun' if student else '/join?club=mun' }}" hx-boost="false">{{ "Open my Model UN page" if student else "Sign in with your code" }}</a></section>
-</nav>
+    <p class="actions"><a class="button big" href="{{ '/me?club=mun' if student else '/join?club=mun' }}" hx-boost="false">{{ "Open my Model UN page" if student else "Sign in with your code" }}</a></p></section>
+</div>
 {% endblock %}
-{% block foot %}<a href="/" hx-boost="false">Back to the two doors</a> · {% endblock %}
+{% block foot %}<a href="/" hx-boost="false">Back to the two doors</a> &middot; {% endblock %}

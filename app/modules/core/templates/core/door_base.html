@@ -1,21 +1,21 @@
-{% from "sim/_session_head.html" import head, emblem %}{{ head(title) }}
-{# The front door's pages (8 Dec 2026): the two doors, each club's home and the club chooser. They wear The Session's
-   look (its stage, banner and buttons) until the theme is redone; styles are `.s-door*` at the end of session.css. #}
-<body class="board-body session-body" data-page="doors">
-<a class="skip" href="#main">Skip to the doors</a>
-<div id="b-stage" class="b-stage s-stage">
-  <div class="b-lamp" aria-hidden="true"></div>
-  <header class="b-top">
-    {{ emblem() }}
-    <div class="b-titles">
-      <p class="b-kicker">{{ kicker }}</p>
-      <h1 class="b-committee" id="b-committee">{{ title }}</h1>
-      <p class="b-ribbon"><span class="b-ribbon-text">{{ ribbon }}</span></p>
-    </div>
-  </header>
-  <main class="s-door-main" id="main" tabindex="-1">{% block main %}{% endblock %}</main>
-  <footer class="b-bottom s-title-foot">
-    <p class="s-doors">{% block foot %}{% endblock %}<a href="/accessibility">Accessibility</a> · <a href="/privacy">Privacy</a></p></footer>
-</div>
-</body>
-</html>
+{% extends "base.html" %}
+{# The front door's pages (8 Dec 2026, restyled in the Carnival look 9 Dec): the two doors, each club's home and the club chooser.
+   A light header and footer so the doors fit a school laptop's window; styles are `.door*` in area-people.css. #}
+{% block bodyclass %}door-page{% endblock %}
+{% block header %}
+<header class="site door-head">
+  <div class="bar">
+    <a class="brand" href="/"><img src="/static/soc_crest.png" alt="" width="47" height="44"><span><span class="school">South Oakleigh College</span><span class="product">Debating &amp; Model UN</span></span></a>
+    <p class="eyebrow door-tag">{{ kicker }}</p>
+  </div>
+</header>
+{% endblock %}
+{% block content %}
+<div class="door-intro"><p class="eyebrow">{{ ribbon }}</p><h1>{{ title }}</h1></div>
+{% block main %}{% endblock %}
+{% endblock %}
+{% block footer %}
+<footer class="site door-foot">
+  <p>{% block foot %}{% endblock %}<a href="/accessibility">Accessibility</a> &middot; <a href="/privacy">Privacy</a></p>
+</footer>
+{% endblock %}

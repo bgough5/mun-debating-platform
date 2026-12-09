@@ -1,0 +1,9 @@
+/* Model UN pages (/mun, /chair, /club/mun, committees, the live room's staff and student pages): page-level styles for the Carnival look.
+   Loaded after app.css on every page. Put styles for this area here, not in app.css.
+   - Tokens only: colours come from the :root tokens in app.css (tests/test_design_contrast.py rejects raw colours in this file too).
+   - The club colour is already set: on a Model UN page <body> has class "club-mun", so var(--accent) is the College Maroon and var(--accent-ink)
+     is safe for text. Use those, and scope anything Model UN-only under `body.club-mun`.
+   - Foundation classes to build on: .eyebrow, .numeral, .pill (.pill.mun), ul.rows, .card (hairline section) and .card.boxed, .grid, table (light),
+     .button / .button.secondary / .button.big, .lede, .breadcrumb.
+   - Keep every <title> equal to its <h1>, and keep motion gentle (the global rise is off under prefers-reduced-motion).
+   Not here: The Session's pages (session.css) and the projector board (board.css) keep their own looks. */

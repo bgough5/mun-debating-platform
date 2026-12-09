@@ -1,0 +1,9 @@
+/* Debating pages (/debating, /club/debating, prep studio, practice, cue cards, class runner): page-level styles for the Carnival look.
+   Loaded after app.css on every page. Put styles for this area here, not in app.css.
+   - Tokens only: colours come from the :root tokens in app.css (tests/test_design_contrast.py rejects raw colours in this file too).
+   - The club colour is already set: on a Debating page <body> has class "club-deb", so var(--accent) is the deep green (--club-deb) and
+     var(--accent-ink) is safe for text. Scope anything Debating-only under `body.club-deb`.
+   - Foundation classes to build on: .eyebrow, .numeral, .pill (.pill.deb), ul.rows, .card (hairline section) and .card.boxed, .grid, table (light),
+     .button / .button.secondary / .button.big, .lede, .breadcrumb.
+   - Keep every <title> equal to its <h1>; the speech coach (`.coach*`) and the speaking timers keep their rules in app.css and speaking.js.
+   Not here: The Session's pages (session.css) and the projector board (board.css) keep their own looks. */

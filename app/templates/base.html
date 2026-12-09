@@ -6,6 +6,9 @@
 <title>{% block title %}{{ title|default("South Oakleigh Debating & MUN") }}{% endblock %} — SOC Debating & MUN</title>
 <meta name="csrf-token" content="{{ csrf }}">
 <link rel="stylesheet" href="/static/css/app.css">
+<link rel="stylesheet" href="/static/css/area-mun.css">
+<link rel="stylesheet" href="/static/css/area-debating.css">
+<link rel="stylesheet" href="/static/css/area-people.css">
 <link rel="icon" href="/static/soc_crest.png">
 <link rel="preload" href="/static/fonts/OpenSans-400.woff2" as="font" type="font/woff2" crossorigin>
 <script src="/static/vendor/htmx-2.0.4.min.js" defer></script>
@@ -16,7 +19,7 @@
 <script src="/static/js/coach.js" defer></script>
 {% block head %}{% endblock %}
 </head>
-<body hx-boost="true" hx-headers='{"X-CSRF-Token": "{{ csrf }}"}' class="{% block bodyclass %}{% endblock %}" data-fx-sound="{{ settings.get('fx_sound', 'projector') }}" data-fx-motion="{{ 'on' if settings.get('fx_motion', True) else 'off' }}" {% block bodyattrs %}{% endblock %}>
+<body hx-boost="true" hx-headers='{"X-CSRF-Token": "{{ csrf }}"}' class="{{ club_class }} {% block bodyclass %}{% endblock %}" data-fx-sound="{{ settings.get('fx_sound', 'projector') }}" data-fx-motion="{{ 'on' if settings.get('fx_motion', True) else 'off' }}" {% block bodyattrs %}{% endblock %}>
 <div id="live-announcer" class="visually-hidden" role="status" aria-live="polite"></div>
 <div class="toasts" id="toasts" role="status" aria-live="polite"></div>
 <a class="skip" href="#main">Skip to main content</a>
@@ -25,6 +28,7 @@
 <header class="site">
   <div class="bar">
     <a class="brand" href="/"><img src="/static/soc_crest.png" alt="" width="47" height="44"><span><span class="school">South Oakleigh College</span><span class="product">Debating &amp; Model UN</span></span></a>
+    {% if club_label %}<span class="club-tag">{{ club_label }}</span>{% endif %}
     {# Phones: app.js unhides the button; without JavaScript it stays hidden and the menu simply shows (Phase 7, D-067). #}
     <button type="button" class="menu-toggle" aria-expanded="false" aria-controls="site-menu" hidden>{{ icon("menu") }} Menu</button>
     <div class="menu-panel" id="site-menu">

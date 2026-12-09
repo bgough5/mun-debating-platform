@@ -1,11 +1,11 @@
 {% extends "core/door_base.html" %}
 {# `/` for someone not signed in: two equal doors. Shown every time, nothing remembered. #}
 {% block main %}
-<nav class="s-door-grid" aria-label="Choose your club">
-  <a class="s-door" href="/club/mun" hx-boost="false"><h2>Model UN</h2>
-    <p>Play The Session, a campaign for one, or join your class's committee.</p><span class="s-door-go">Go in</span></a>
-  <a class="s-door" href="/club/debating" hx-boost="false"><h2>Debating</h2>
-    <p>Write your speeches with the speech coach, build your cases and practise.</p><span class="s-door-go">Go in</span></a>
+<nav class="door-grid" aria-label="Choose your club">
+  <a class="s-door" href="/club/mun" data-club="mun" hx-boost="false"><h2>Model UN</h2>
+    <p>Play The Session, a campaign for one, or join your class's committee.</p><span class="door-go">Go in</span></a>
+  <a class="s-door" href="/club/debating" data-club="debating" hx-boost="false"><h2>Debating</h2>
+    <p>Write your speeches with the speech coach, build your cases and practise.</p><span class="door-go">Go in</span></a>
 </nav>
 {% endblock %}
-{% block foot %}<a href="/login" hx-boost="false">Staff &amp; classes</a> · {% endblock %}
+{% block foot %}<a href="/login" hx-boost="false">Staff &amp; classes</a> &middot; {% endblock %}

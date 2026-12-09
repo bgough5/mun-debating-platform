@@ -38,6 +38,16 @@ def test_no_raw_colours_outside_tokens():
     assert raw == []
 
 
+@pytest.mark.parametrize("name", ["area-mun.css", "area-debating.css", "area-people.css"])
+def test_the_area_stylesheets_use_only_tokens(name):
+    """The Carnival facelift's three area stylesheets (9 Dec 2026) take every colour from the app.css tokens."""
+    area = (Path(__file__).resolve().parents[1] / "app" / "static" / "css" / name).read_text(encoding="utf-8")
+    assert re.findall(r"#[0-9A-Fa-f]{6}|#[0-9A-Fa-f]{3}", area) == []
+    defined = set(re.findall(r"--([a-z0-9-]+):", CSS))
+    local = set(re.findall(r"--([a-z0-9-]+):", area))
+    assert set(re.findall(r"var\(--([a-z0-9-]+)", area)) <= defined | local
+
+
 def test_the_board_uses_only_tokens():
     """The board (D-092) has its own stylesheet; it takes every colour from the same tokens."""
     board = (Path(__file__).resolve().parents[1] / "app" / "static" / "css" / "board.css").read_text(encoding="utf-8")

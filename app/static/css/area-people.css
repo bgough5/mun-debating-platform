@@ -1,0 +1,69 @@
+/* People, Admin, core pages (front door, club homes, Start, Dashboard, Help) and a student's page /me: page-level styles for the Carnival look.
+   Loaded after app.css on every page. Put styles for this area here, not in app.css.
+   - Tokens only (tests/test_design_contrast.py rejects raw colours in this file too).
+   - These pages are mostly neutral (gold accent). The front door and `/me` set their own club colour per door or panel.
+   - Foundation classes to build on: .eyebrow, .numeral, .pill, ul.rows, .card (hairline section) and .card.boxed, .grid, table (light), .button, .lede. */
+
+/* ---------- the front door and the club homes (core/door_base.html): two big doors, each in its club's colour ---------- */
+body.door-page main { max-width: 1240px; }
+.door-head .bar { justify-content: space-between; }
+.door-tag { margin: 0; }
+.door-intro { margin-top: .5rem; }
+.door-intro h1 { font-size: clamp(1.5rem, 1rem + 1.6vw, 2.3rem); margin: .35rem 0 0; }
+.door-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2.5rem 4rem; margin-top: 1.75rem; }
+.door-grid.one { grid-template-columns: minmax(0, 52rem); }
+.s-door { --door: var(--ink); display: grid; align-content: start; gap: .65rem; padding: 1.1rem 0 .5rem; border-top: 6px solid var(--door); color: var(--ink); text-decoration: none; }
+.s-door[data-club="mun"], .s-door.mun { --door: var(--club-mun); }
+.s-door[data-club="debating"], .s-door.deb { --door: var(--club-deb); }
+.s-door .eyebrow { color: var(--door); }
+.s-door h2 { font-size: clamp(2.4rem, 1rem + 5.2vw, 5.2rem); line-height: .98; margin: 0; color: var(--door); letter-spacing: -.01em; }
+.s-door.sub h2 { font-size: clamp(1.9rem, 1rem + 2.6vw, 3.1rem); }
+.s-door p { margin: 0; max-width: 28rem; font-size: 1.05rem; }
+.door-go { font-size: .8rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--door); margin-top: .6rem; }
+.door-go::after { content: "\2192"; margin-left: .5rem; display: inline-block; transition: transform .2s ease; }
+a.s-door { transition: transform .2s ease; }
+a.s-door:hover { transform: translateY(-3px); color: var(--ink); }
+a.s-door:hover .door-go::after { transform: translateX(4px); }
+a.s-door:focus-visible { outline: 3px solid var(--door); outline-offset: 6px; box-shadow: none; }
+.s-door .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .3rem; }
+.s-door .button { --b: var(--door); background: var(--b); border-color: var(--b); }
+.s-door .button:hover { background: var(--ink); border-color: var(--ink); }
+.door-list { margin: 0; padding-left: 1.2rem; font-size: 1.02rem; }
+.door-more { font-size: .9rem; }
+footer.door-foot { margin-top: 1.5rem; text-align: center; }
+footer.door-foot p { margin: 0 auto; max-width: none; }
+@media (max-width: 800px) { .door-grid { grid-template-columns: 1fr; gap: 1.75rem; } }
+
+/* ---------- the staff Dashboard: three zones, one big figure ---------- */
+.dash-zones { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1rem 4rem; align-items: start; margin-bottom: 1rem; }
+.dash-zones > .card { margin: 0; }
+.dash-zones > :only-child { grid-column: 1 / -1; }
+.dash-zones .card h2 { font-size: clamp(1.4rem, 1.1rem + 1vw, 1.9rem); }
+.dash-links { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem; }
+.dash-links li { margin: 0; }
+.dash-figure { display: flex; align-items: baseline; gap: .9rem; flex-wrap: wrap; margin: .2rem 0 .6rem; }
+.dash-figure .numeral { color: var(--maroon); }
+.dash-figure .label { font-size: .95rem; color: var(--muted); max-width: 12rem; line-height: 1.35; }
+.group-list li { margin: 0; }
+@media (max-width: 860px) { .dash-zones { grid-template-columns: 1fr; } }
+
+/* ---------- a student's page /me: the club's panel up top, then class work ---------- */
+.club-switch { font-size: .72rem; letter-spacing: .12em; text-transform: uppercase; font-weight: 600; margin: 0 0 .6rem; }
+.club-switch strong { color: var(--accent-ink); }
+.session-panel { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); gap: 1.5rem 4rem; margin: 1rem 0 2rem; padding: 1.4rem 0 .4rem; border-top: 6px solid var(--accent); }
+.session-panel:not(:has(> div + div)) { grid-template-columns: 1fr; }
+.session-panel[data-club="mun"] { --accent: var(--club-mun); --accent-ink: var(--club-mun); }
+.session-panel[data-club="debating"] { --accent: var(--club-deb); --accent-ink: var(--club-deb); }
+.session-panel h2 { margin: .35rem 0 .6rem; font-size: clamp(2rem, 1rem + 3.4vw, 3.6rem); line-height: 1; color: var(--accent-ink); }
+.session-panel h3 { margin: 0 0 .5rem; font-size: .72rem; letter-spacing: .2em; text-transform: uppercase; color: var(--accent-ink); }
+.session-panel p { margin: 0 0 .9rem; max-width: 34rem; }
+.session-panel .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin: 0; }
+.session-panel .button .icon { color: inherit; }
+.session-saves { list-style: none; margin: 0; padding: 0; display: grid; gap: 0; }
+.session-saves li { margin: 0; }
+.session-saves a { display: grid; padding: .75rem 0; border-top: 1px solid var(--hairline); color: var(--ink); text-decoration: none; }
+.session-saves li:last-child a { border-bottom: 1px solid var(--hairline); }
+.session-saves a:hover { color: var(--maroon); }
+.session-saves span { font-size: .88rem; color: var(--muted); }
+.me-class { margin-top: 2rem; }
+@media (max-width: 760px) { .session-panel { grid-template-columns: 1fr; } }

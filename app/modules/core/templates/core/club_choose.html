@@ -1,10 +1,10 @@
 {% extends "core/door_base.html" %}
 {% block main %}
-<nav class="s-door-grid" aria-label="Which club today?">
-  <a class="s-door" href="/me?club=mun" hx-boost="false"><h2>Model UN</h2>
-    <p>The Session and your class committee.</p><span class="s-door-go">Go in</span></a>
-  <a class="s-door" href="/me?club=debating" hx-boost="false"><h2>Debating</h2>
-    <p>Speech writing, cue cards, cases and practice.</p><span class="s-door-go">Go in</span></a>
+<nav class="door-grid" aria-label="Which club today?">
+  <a class="s-door" href="/me?club=mun" data-club="mun" hx-boost="false"><h2>Model UN</h2>
+    <p>The Session and your class committee.</p><span class="door-go">Go in</span></a>
+  <a class="s-door" href="/me?club=debating" data-club="debating" hx-boost="false"><h2>Debating</h2>
+    <p>Speech writing, cue cards, cases and practice.</p><span class="door-go">Go in</span></a>
 </nav>
 {% endblock %}
-{% block foot %}Signed in as {{ name }} ·{% endblock %}
+{% block foot %}Signed in as {{ name }} &middot; {% endblock %}

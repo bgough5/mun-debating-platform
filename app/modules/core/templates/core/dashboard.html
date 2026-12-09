@@ -7,7 +7,7 @@
 <p>Add your students once (first name, last initial if needed, year level), print their sign-in cards, then start an activity.</p>
 <p><a class="button" href="/welcome">{{ icon("next") }} Open the getting-started guide</a></p></section>{% endif %}
 <div class="dash-zones">
-{% if modules.debating or (modules.mun and modules.chair) %}<section class="card accent dash-start" aria-labelledby="h-go"><h2 id="h-go">{{ icon("play") }} Start something</h2>
+{% if modules.debating or (modules.mun and modules.chair) %}<section class="card accent dash-start" aria-labelledby="h-go"><p class="eyebrow">01 &middot; Start</p><h2 id="h-go">{{ icon("play") }} Start something</h2>
 <p>Model UN, a class debate, public speaking or your own format: choose it, tick who's here, go.</p>
 <p><a class="button big" href="/start">{{ icon("play") }} Start an activity</a></p>
 {% if modules.people %}{% set mine = saved|selectattr('n')|list %}
@@ -16,15 +16,16 @@
   {% else %}<p class="small muted">When you start an activity, you can save the students you ticked as a group, such as “Debating Jr BGO”, to tick them in one go next time.</p>{% endif %}
   <p class="small"><a href="/people/groups">Groups</a> · <a href="/people/cards">Print sign-in cards</a></p>{% endif %}
 </section>{% endif %}
-{% if modules.chair %}<section class="card dash-session" aria-labelledby="h-session"><h2 id="h-session">{{ icon("committee") }} The Session</h2>
+{% if modules.chair %}<section class="card dash-session" aria-labelledby="h-session"><p class="eyebrow">02 &middot; The Session</p><h2 id="h-session">{{ icon("committee") }} The Session</h2>
+<p class="dash-figure"><span class="numeral">{{ session_done }}</span><span class="label">finished session{{ '' if session_done == 1 else 's' }} by students</span></p>
 <p>The Model UN campaign students play on their own, at the club or at home. Students sign in with their code to keep their progress.</p>
 <ul class="dash-links">
-  <li><a href="/session/results">Students' results</a> <span class="muted small">· {{ session_done }} finished session{{ '' if session_done == 1 else 's' }}</span></li>
+  <li><a href="/session/results">Students' results</a></li>
   {% if actor.is_coordinator %}<li><a href="/session/accounts">Player accounts</a> <span class="muted small">· sign-ups outside school codes</span></li>{% endif %}
   <li><a href="/session" hx-boost="false">Play it yourself</a></li>
 </ul></section>{% endif %}
 </div>
-<section class="card" aria-labelledby="h-going"><h2 id="h-going">{{ icon("history") }} In progress</h2>
+<section class="card" aria-labelledby="h-going"><p class="eyebrow">03 &middot; Pick up where you left off</p><h2 id="h-going">{{ icon("history") }} In progress</h2>
 {% if going %}
 <p class="small">Everything is saved as you go. <strong>Resume</strong> asks who's here today first; <strong>Open</strong> goes straight in.</p>
 <div class="table-wrap"><table><caption class="visually-hidden">Activities in progress</caption>

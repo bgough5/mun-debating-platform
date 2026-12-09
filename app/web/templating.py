@@ -102,6 +102,29 @@ def _negotiation_label(settings) -> str:
     return negotiation_label(settings)
 
 
+_MUN_AREA = ("/mun", "/chair", "/club/mun", "/me/committees", "/me/sim", "/live", "/floor")
+_DEB_AREA = ("/debating", "/club/debating", "/me/prep", "/me/practice", "/practice")
+
+
+def club_area(request: Request) -> str | None:
+    """Which club's colour a page wears (Carnival facelift): "mun", "deb" or None. Decided from the route; a student's /me follows the
+    club they chose (?club= or the remembered one) and /start follows the kind being set up."""
+    path = request.url.path.rstrip("/") or "/"
+    def under(prefixes):
+        return any(path == p or path.startswith(p + "/") for p in prefixes)
+    if under(_MUN_AREA):
+        return "mun"
+    if under(_DEB_AREA):
+        return "deb"
+    if path in ("/me", "/start"):
+        club = request.query_params.get("club") or request.cookies.get("soc_club") if path == "/me" else request.query_params.get("kind")
+        if club in ("mun", "unaa", "evatt"):
+            return "mun"
+        if club in ("debating", "debate", "speeches"):
+            return "deb"
+    return None
+
+
 def render(request: Request, template: str, ctx: dict | None = None, status: int = 200,
            headers: dict | None = None) -> HTMLResponse:
     st = request.app.state
@@ -120,6 +143,8 @@ def render(request: Request, template: str, ctx: dict | None = None, status: int
         "ai_live": _ai_live(st.settings), "negotiation_label": _negotiation_label(st.settings),
         "hp": env.globals["page_help"](request.url.path) if "page_help" in env.globals else ("Help", []),
     }
+    area = club_area(request)
+    base.update(club_class=f"club-{area}" if area else "club-none", club_label={"mun": "Model UN", "deb": "Debating"}.get(area))
     base.update(ctx or {})
     html = env.get_template(template).render(**base)
     resp = HTMLResponse(html, status_code=status, headers=headers)

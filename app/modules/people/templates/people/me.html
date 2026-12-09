@@ -12,7 +12,7 @@
 </div>
 {% macro mun_block() %}
 {% if modules.chair %}
-<section class="session-panel" aria-labelledby="h-session">
+<section class="session-panel" data-club="mun" aria-labelledby="h-session">
   <div><p class="eyebrow">Model UN · a campaign for one</p><h2 id="h-session">The Session</h2>
     <p>Draft a resolution, win over the room and pass it at the Summit. Saved as you play.</p>
     <p class="actions"><a class="button big" href="{{ '/session/new' if saves else '/session/new?quick=1' }}" hx-boost="false">{{ icon("play") }} {{ "New session" if saves else "Play The Session" }}</a>
@@ -50,7 +50,7 @@
 {% endmacro %}
 {% macro deb_block() %}
 {% if club == "debating" and modules.debating %}
-<section class="session-panel" aria-labelledby="h-speech">
+<section class="session-panel" data-club="debating" aria-labelledby="h-speech">
   <div><p class="eyebrow">Debating</p><h2 id="h-speech">Write a speech</h2>
     <p>Plan it in boxes, get tips from the speech coach as you write, then rehearse it and print cue cards. It stays your own words.</p>
     <p class="actions"><a class="button big" href="/me/prep">{{ icon("practice") }} Prep and practise</a>
