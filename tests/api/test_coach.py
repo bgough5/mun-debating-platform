@@ -49,6 +49,40 @@ def test_every_pattern_compiles_and_every_example_is_spotted():
             assert re.compile(pat, re.I).search(example), (code, example)      # the example on the card shows the pattern
 
 
+ADVICE_CASES = {
+    "claim": (["Everyone knows zoos are cruel.", "Schools always fail.", "We should never give up.", "Every single student agrees."],
+              ["Many people agree zoos are cruel.", "Everyone has felt this.", "Nevertheless, we go on."]),
+    "because": (["Zoos fail because they confine animals.", "It matters since we are young.", "That is why we act."],
+                ["Zoos confine animals.", "Sinceri is a name."]),
+    "example": (["For example, Taronga Zoo.", "For instance, last year.", "Cities such as Perth."],
+                ["It is a good plan.", "Examples are useful."]),
+}
+
+
+def advice(code):
+    return next(p for c, p, kinds in C.ADVICE if c == code)
+
+
+@pytest.mark.parametrize("code", sorted(ADVICE_CASES))
+def test_debating_advice_patterns_spot_their_cases_and_not_plain_sentences(code):
+    yes, no = ADVICE_CASES[code]
+    rx = re.compile(advice(code), re.I)
+    for s in yes:
+        assert rx.search(s), (code, s)
+    for s in no:
+        assert not rx.search(s), (code, s)
+
+
+def test_advice_patterns_are_portable_to_javascript():
+    for code, pat, kinds in C.ADVICE:
+        assert set(kinds) <= set(C.KINDS)
+        assert not re.search(r"\(\?[<P=!#]|\(\?i|\\A|\\Z|\(\?<", pat), code        # nothing JS RegExp reads differently
+    assert "signpost" in {t[0] for t in C.TECHNIQUES}                              # the no-signpost advice reuses it
+    assert set(C.coach_config("debate")["advice"]) == {"claim", "because", "example"}
+    assert set(C.coach_config("mun")["advice"]) == {"claim"}
+    assert C.coach_config("speech")["hook_max"] == 25 and C.coach_config("speech")["next_min"]["signpost"] >= 30
+
+
 def test_config_per_kind_fills_the_country_and_drops_phrases_for_teachers():
     mun = C.coach_config("mun", country="Kenya")
     lines = [p for g in mun["phrases"] for p in g["lines"]]

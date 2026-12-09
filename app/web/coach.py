@@ -82,7 +82,19 @@ themselves then there these they this those through to too under until up very w
 who whom why will with would you your yours yourself yourselves will shall may might must one two three also than
 there's it's that's don't can't won't isn't aren't we're they're i'm you're let's""".split()))
 
-LONG_SENTENCE = 30          # words: past this, a sentence is hard to say in one breath
+# Debating advice (item 3c). Each is (code, pattern, kinds). "claim" is marked in the writing when found; the others are
+# looked for and advised on only when a part or the whole text is long enough to need them ("because": a reason with no
+# because-word; "example": no example marker). Signposts reuse the "signpost" technique above. Same Python/JS reading.
+ADVICE = [
+    ("claim", r"\b(?:(?:everyone|everybody|nobody|no one) (?:knows|agrees|thinks|wants|ever)|always|never|"
+              r"every single (?:one|person|student|time))\b", KINDS),
+    ("because", r"\b(?:because|since|so that|which means|this means|that is why|that's why|therefore)\b", ("speech", "debate")),
+    ("example", r"\b(?:for example|for instance|such as|take the case of|a good example|one example)\b", ("speech", "debate")),
+]
+HOOK_MAX = 25               # words: a hook (opening line) past this is a paragraph, not a hook
+NEXT_MIN_WORDS = {"because": 25, "example": 60, "signpost": 60}      # how much writing before each of these is missed
+
+LONG_SENTENCE = 30         # words: past this, a sentence is hard to say in one breath
 REPEAT_MIN = 3              # a content word used this often (or more) is listed
 
 # Click to add. "{country}" becomes the student's country; "…" is where their own words go (selected after adding).
@@ -158,4 +170,6 @@ def coach_config(kind: str = "speech", country: str | None = None, team_line: st
         "techniques": techniques(kind), "fillers": FILLERS, "stop": STOP, "long": LONG_SENTENCE,
         "repeat": REPEAT_MIN, "team_line": (team_line or "").strip(), "phrases": phrases,
         "first_person": kind == "mun",
+        "advice": {c: p for c, p, kinds in ADVICE if kind in kinds},
+        "hook_max": HOOK_MAX, "next_min": NEXT_MIN_WORDS,
     }
