@@ -24,7 +24,7 @@ _FILLER = [
     "firstly", "first of all", "secondly", "thirdly", "finally", "lastly", "in conclusion", "to conclude", "to sum up",
     "furthermore", "moreover", "additionally", "in addition", "also", "however", "therefore", "so", "and", "but",
     "i believe that", "i think that", "i would like to", "i'd like to", "i want to", "we believe that", "we think that",
-    "it is clear that", "it's clear that", "the fact is that", "basically", "obviously", "clearly", "today",
+    "it is clear that", "it's clear that", "everyone knows that", "we all know that", "the fact is that", "basically", "obviously", "clearly", "today",
 ]
 _FILLER_RE = re.compile(r"^(?:(?:" + "|".join(re.escape(f) for f in sorted(_FILLER, key=len, reverse=True)) + r")\b[\s,:;—-]*)+", re.I)
 
@@ -38,18 +38,77 @@ def paragraphs(text: str) -> list[str]:
     return [p.strip() for p in re.split(r"\n\s*\n|\r\n\s*\r\n", (text or "").replace("\r\n", "\n")) if p.strip()]
 
 
+from app.web.coach import FILLERS as _COACH_FILLERS
+
+# The speech coach's own filler and hedge list (not copied). "things" and "stuff" are nouns that can carry a
+# sentence, so they are left alone here.
+_HEDGE_RE = re.compile(
+    r"\s*,?\s*\b(?:" + "|".join(
+        re.escape(f) + (r"(?:\s+of)?" if f == "a lot" else "")
+        for f in sorted(_COACH_FILLERS, key=len, reverse=True)
+        if f not in ("things", "stuff")) + r")\b\s*,?", re.I)
+
+
+def _has_num(w: str) -> bool:
+    return any(ch.isdigit() for ch in w)
+
+
+def _shorten(words: list[str]) -> str:
+    """Cut a long point to DOT_WORDS words by dropping a middle stretch (marked "…"), so the start and the claim at
+    the end both stay. Words with digits (numbers, years) are never dropped if it can be helped; a comma is the
+    preferred place to break."""
+    n, limit = len(words), DOT_WORDS
+    # A short closing clause after a comma is the claim: keep just that when no number would be lost.
+    for i in range(n - 2, 0, -1):
+        if words[i].endswith(","):
+            tail = words[i + 1:]
+            if 3 <= len(tail) <= limit and not any(_has_num(w) for w in words[:i + 1]):
+                return " ".join(tail)
+            break
+    drop = n - (limit - 1)
+    best = None
+    for st in range(3, n - drop - 2):
+        if any(_has_num(w) for w in words[st:st + drop]):
+            continue
+        score = (words[st - 1].endswith(","), -abs(st - limit // 2))
+        if best is None or score > best[0]:
+            best = (score, st)
+    if best is None:
+        # Numbers are spread through the sentence: keep the start, the end, and each number with the word before it.
+        keep = {0, 1, n - 3, n - 2, n - 1}
+        for i, w in enumerate(words):
+            if _has_num(w):
+                keep.update({i, i - 1} - {-1})
+        out, prev = [], -1
+        for i in sorted(keep):
+            if i - prev > 1:
+                out.append("…")
+            out.append(words[i].rstrip(",;:—-") if i + 1 not in keep else words[i])
+            prev = i
+        return " ".join(out)
+    st = best[1]
+    head = " ".join(words[:st]).rstrip(",;:—-")
+    return f"{head} … {' '.join(words[st + drop:])}"
+
+
 def dot(sentence: str) -> str:
-    """One sentence as a short dot point: filler dropped, cut to its first few words. Delivery marks are dropped
-    too: a pause or a stress cut in half would only confuse (D-105)."""
+    """One sentence as a short dot point: leading and mid-sentence filler and hedges dropped (the speech coach's
+    list), numbers kept, and a long point shortened by dropping its middle, never its end. Delivery marks are
+    dropped too: a pause or a stress cut in half would only confuse (D-105)."""
     sentence = plain(sentence)
     s = _FILLER_RE.sub("", sentence.strip()).strip()
     if not re.search(r"\w", s):              # all greeting ("Honourable chair, fellow delegates."): keep it as written
         s = sentence.strip()
+    else:
+        t = re.sub(r"\s{2,}", " ", _HEDGE_RE.sub(" ", s)).strip(" ,;:—-")
+        s = t if re.search(r"\w", t) else s
     s = s[0].upper() + s[1:] if s else s
+    s = s.rstrip(".!")
     words = s.split()
     if len(words) > DOT_WORDS:
-        return " ".join(words[:DOT_WORDS]).rstrip(",;:—-") + " …"
-    return s.rstrip(".")
+        s = _shorten(words)
+        s = s[0].upper() + s[1:]
+    return s
 
 
 def _pack(chunks: list[str], limit: int) -> list[str]:
