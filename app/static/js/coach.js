@@ -52,6 +52,7 @@
     this.spot = null; this.last = null; this.techSeen = {};
     this.techs = cfg.techniques.map(function (t) { return { code: t.code, name: t.name, re: t.pattern ? new RegExp(t.pattern, "gi") : null }; });
     this.filler = new RegExp("\\b(?:" + cfg.fillers.map(reEsc).map(function (f) { return f.replace(/ /g, "\\s+"); }).join("|") + ")\\b", "gi");
+    this.adv = {}; Object.keys(cfg.advice || {}).forEach(function (k) { self.adv[k] = new RegExp(cfg.advice[k], "gi"); });
     this.stop = {}; cfg.stop.forEach(function (w) { self.stop[w] = 1; });
     if (cfg.team_line) {
       var tl = tokens(cfg.team_line).map(function (t) { return reEsc(t.w); }).slice(0, 8);
@@ -167,7 +168,7 @@
 
   // ---------- counting ----------
   Coach.prototype.analyse = function () {
-    var fillSaid = {}, self = this, cfg = this.cfg, total = 0, sents = 0, syl = 0, toks = 0, counts = {}, fill = {}, longs = [], opens = {}, firstP = 0;
+    var fillSaid = {}, self = this, cfg = this.cfg, total = 0, sents = 0, syl = 0, toks = 0, counts = {}, fill = {}, longs = [], opens = {}, firstP = 0, claims = {}, claimSaid = {}, nClaims = 0, nBecause = 0, nExample = 0;
     var tech = {}; this.techs.forEach(function (t) { tech[t.code] = 0; });
     var cum = 0, minutes = [], per = this.pace;
     this.sources.forEach(function (src, si) {
@@ -194,6 +195,14 @@
         var re = t.code === "teamline" ? self.teamRe : t.re; if (!re) return;
         findAll(re, text, "tech", "tech:" + t.code).forEach(function (m) { tech[t.code]++; src.tech[t.code] = (src.tech[t.code] || 0) + 1; r.push(m); });
       });
+      src.because = 0; src.example = 0;
+      if (self.adv.claim) findAll(self.adv.claim, text, "filler", null).forEach(function (m) {
+        var said = text.slice(m.s, m.e).replace(/\s+/g, " "), k = said.toLowerCase(); m.key = "claim:" + k; nClaims++;
+        claims[k] = (claims[k] || 0) + 1; claimSaid[k] = said; r.push(m);
+      });
+      if (self.adv.because) src.because = findAll(self.adv.because, text, "x", null).length;
+      if (self.adv.example) src.example = findAll(self.adv.example, text, "x", null).length;
+      nBecause += src.because; nExample += src.example;
       if (cfg.first_person) findAll(/\b(?:I|me|my|myself)\b/g, text, "filler", "first").forEach(function (m) { firstP++; r.push(m); });
       src.ranges = r;
     });
@@ -204,7 +213,8 @@
     openers.forEach(function (w) { opens[w].forEach(function (x) { self.sources[x[0]].ranges.push({ s: x[1], e: x[2], cls: "repeat", key: "open:" + w }); }); });
     this.minutes = minutes;
     this.result = { fillSaid: fillSaid, total: total, sents: sents, syl: syl, toks: toks, repeats: repeats, counts: counts, fill: fill, longs: longs,
-                    openers: openers, opens: opens, firstP: firstP, tech: tech };
+                    openers: openers, opens: opens, firstP: firstP, tech: tech,
+                    claims: claims, claimSaid: claimSaid, nClaims: nClaims, nBecause: nBecause, nExample: nExample };
     this.render(); this.paint();
   };
 
@@ -253,6 +263,13 @@
       R.longs.map(function (l) { return chip("long:" + l.i, "Sentence of <b>" + l.n + "</b> words", "mk-long"); })); }
     if (R.openers.length) { issues += R.openers.length; group("Sentence starts", "Many sentences start the same way. Vary a few, unless the repetition is for effect.",
       R.openers.map(function (w) { return chip("open:" + w, plural(R.opens[w].length, "sentence") + " start “" + esc(w) + "”", "mk-repeat"); })); }
+    var ck = Object.keys(R.claims).sort(function (a, b) { return R.claims[b] - R.claims[a]; });
+    if (ck.length) { issues += ck.length; group("Big claims", "Words like these claim too much, and an opponent only needs one exception. Try “most”, “often” or “many”, or back it up.",
+      ck.map(function (w) { return chip("claim:" + w, "“" + esc(R.claimSaid[w] || w) + "” <b>×" + R.claims[w] + "</b>", "mk-filler"); })); }
+    var miss = this.missing(), mk = Object.keys(miss);
+    if (mk.length) { issues += mk.length; html.push('<div class="check-group"><h3>Debating checks</h3><ul class="coach-parts">' + mk.map(function (k) {
+      return '<li class="part-todo"><span class="part-dot" aria-hidden="true"></span><span>' + esc(miss[k]) + "</span></li>"; }).join("") +
+      '</ul><p class="check-hint">Advice from simple word patterns: the coach can miss one, so use your own judgement.</p></div>'); }
     if (R.firstP) { issues += 1; group("Speaking for your country", "In committee you speak for your country, not yourself: try “The delegation of …” or the country's name instead of I, me or my.",
       [chip("first", "I / me / my <b>×" + R.firstP + "</b>", "mk-filler")]); }
     var box = p.querySelector("[data-c-check]"), parts = this.parts();
@@ -260,6 +277,8 @@
     else if (!issues) box.innerHTML = '<p class="check-clear">' + ico("ok") + " No repeats, fillers or long sentences. Read it aloud to check the flow.</p>" + parts.html;
     else box.innerHTML = html.join("") + parts.html;
     issues += parts.todo;
+    var nx = p.querySelector("[data-c-next-text]"), step = this.nextStep(secs, aim);
+    if (nx && nx.textContent !== step) nx.textContent = step;
     p.querySelector('[data-c-n="check"]').textContent = issues ? String(issues) : "";
     // Techniques
     var shown = 0, used = 0;
@@ -277,6 +296,40 @@
     // One quiet summary for screen readers, after the typing stops
     var say = plural(R.total, "word") + ", about " + clock(secs) + ". " + verdict + ".";
     clearTimeout(this.sayT); this.sayT = setTimeout(function () { var s = p.querySelector("[data-c-say]"); if (s.textContent !== say) s.textContent = say; }, 1500);
+  };
+  // Whole-text advice, given only once there is enough writing (item 3c): a reason with no "because", no
+  // signposts, no example marker. Returns {code: sentence}. Advice only: the patterns can miss one.
+  Coach.prototype.missing = function () {
+    var R = this.result, cfg = this.cfg, min = cfg.next_min || {}, out = {};
+    if (!R || !this.adv.because) return out;
+    var reasons = this.sources.filter(function (s) {
+      return s.words >= min.because && (s.expect || []).some(function (c) { return c === "numbers" || c === "source" || c === "story"; });
+    });
+    if (reasons.length) reasons.forEach(function (s) { if (!s.because) out["because:" + s.label] = "No “because” in “" + s.label + "”: say why your reason is true."; });
+    else if (R.total >= min.because && !R.nBecause) out.because = "No “because” yet: each reason needs one, to say why it is true.";
+    if (R.total >= min.signpost && !(R.tech.signpost || 0)) out.signpost = "No signposts (“firstly”, “my second point”): they tell the judge where you are.";
+    if (R.total >= min.example && !R.nExample) out.example = "No example marker (“for example”, “for instance”): a real case makes a reason stick.";
+    return out;
+  };
+  // One plain line: the single most useful thing to do next, from counts the coach already has.
+  Coach.prototype.nextStep = function (secs, aim) {
+    var R = this.result, cfg = this.cfg, srcs = this.sources, i, s;
+    if (!R.total) return "Write a first sentence or two. The coach reads along as you type.";
+    for (i = 0; i < srcs.length; i++) { s = srcs[i]; if (srcs.length > 1 && !s.words && /position|thesis|stance/i.test(s.label)) return "Your " + s.label.toLowerCase() + " box is empty."; }
+    for (i = 0; i < srcs.length; i++) { s = srcs[i]; if (s.words > cfg.hook_max && /hook|opening moment|attention/i.test(s.label)) return "Your " + s.label.toLowerCase() + " is " + s.words + " words; aim for under " + cfg.hook_max + "."; }
+    for (i = 0; i < srcs.length; i++) {
+      s = srcs[i]; var ex = s.expect || [];
+      if (s.words >= 8 && (ex.indexOf("numbers") >= 0 || ex.indexOf("source") >= 0) && !((s.tech || {}).numbers || (s.tech || {}).source)) return "No evidence in “" + s.label + "”: add a source or a number.";
+    }
+    var f = 0; Object.keys(R.fill).forEach(function (k) { f += R.fill[k]; });
+    if (f >= 3) return plural(f, "filler") + ": cut them.";
+    var ck = Object.keys(R.claims); if (ck.length) return "“" + (R.claimSaid[ck[0]] || ck[0]) + "” is a big claim: soften it or back it up.";
+    var miss = this.missing(), mk = Object.keys(miss); if (mk.length) return miss[mk[0]];
+    if (R.longs.length) return "Split your longest sentence (" + Math.max.apply(null, R.longs.map(function (l) { return l.n; })) + " words).";
+    if (f) return "Cut the filler" + (f > 1 ? "s" : "") + " and it sounds surer.";
+    if (R.repeats.length) return "“" + R.repeats[0] + "” appears " + R.counts[R.repeats[0]].length + " times: swap a few.";
+    if (secs > aim + 15) return "Over by " + clock(secs - aim) + ": trim a sentence or two.";
+    return "Nothing big to fix. Read it aloud and see how it sounds.";
   };
   // The structure check (D-105): each part of a template can name the techniques that part usually needs
   // (data-coach-expect). Advice, not a mark: any one of them will do, and the coach can miss one.
