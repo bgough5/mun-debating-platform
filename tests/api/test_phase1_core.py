@@ -62,6 +62,14 @@ def test_admin_validation_plain_english(coord):
     assert r.status_code == 400 and "three letters" in r.text
 
 
+def test_admin_edit_page_names_the_record(coord):
+    r = coord.get("/admin/t/country/AFG")
+    assert r.status_code == 200
+    assert "<title>Edit Afghanistan" in r.text and "<h1>Edit Afghanistan</h1>" in r.text
+    n = coord.get("/admin/t/country/new")
+    assert "<h1>Add to Countries</h1>" in n.text
+
+
 def test_soft_delete_needs_confirmation_and_restores(coord, app):
     r = coord.post("/admin/t/country/FJI/delete", {})
     assert r.status_code == 400
