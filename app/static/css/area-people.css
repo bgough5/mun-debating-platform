@@ -17,7 +17,7 @@ body.door-page main { max-width: 1240px; }
 .s-door[data-club="debating"], .s-door.deb { --door: var(--club-deb); }
 .s-door .eyebrow { color: var(--door); }
 .s-door h2 { font-size: clamp(2.4rem, 1rem + 5.2vw, 5.2rem); line-height: .98; margin: 0; color: var(--door); letter-spacing: -.01em; }
-.s-door.sub h2 { font-size: clamp(1.9rem, 1rem + 2.6vw, 3.1rem); }
+.s-door.sub h2 { font-size: clamp(1.7rem, 1rem + 2vw, 2.6rem); }
 .s-door p { margin: 0; max-width: 28rem; font-size: 1.05rem; }
 .door-go { font-size: .8rem; font-weight: 700; letter-spacing: .2em; text-transform: uppercase; color: var(--door); margin-top: .6rem; }
 .door-go::after { content: "\2192"; margin-left: .5rem; display: inline-block; transition: transform .2s ease; }
@@ -28,7 +28,8 @@ a.s-door:focus-visible { outline: 3px solid var(--door); outline-offset: 6px; bo
 .s-door .actions { display: flex; flex-wrap: wrap; gap: .6rem; margin-top: .3rem; }
 .s-door .button { --b: var(--door); background: var(--b); border-color: var(--b); }
 .s-door .button:hover { background: var(--ink); border-color: var(--ink); }
-.door-list { margin: 0; padding-left: 1.2rem; font-size: 1.02rem; }
+.door-list { margin: 0; padding-left: 1.2rem; font-size: 1.02rem; columns: 2 16rem; column-gap: 2rem; }
+.door-list li { margin: .15rem 0; break-inside: avoid; }
 .door-more { font-size: .9rem; }
 footer.door-foot { margin-top: 1.5rem; text-align: center; }
 footer.door-foot p { margin: 0 auto; max-width: none; }
@@ -67,3 +68,6 @@ footer.door-foot p { margin: 0 auto; max-width: none; }
 .session-saves span { font-size: .88rem; color: var(--muted); }
 .me-class { margin-top: 2rem; }
 @media (max-width: 760px) { .session-panel { grid-template-columns: 1fr; } }
+
+/* Start an activity: the step boxes are a plain rounded outline with a maroon top rule (the large curve bent the rule). */
+.start-form fieldset.step { border-radius: var(--radius); border-top-width: 3px; }
