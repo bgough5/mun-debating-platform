@@ -315,7 +315,7 @@
   Coach.prototype.nextStep = function (secs, aim) {
     var R = this.result, cfg = this.cfg, srcs = this.sources, i, s;
     if (!R.total) return "Write a first sentence or two. The coach reads along as you type.";
-    for (i = 0; i < srcs.length; i++) { s = srcs[i]; if (srcs.length > 1 && !s.words && /position|thesis|stance/i.test(s.label)) return "Your " + s.label.toLowerCase() + " box is empty."; }
+    for (i = 0; i < srcs.length; i++) { s = srcs[i]; if (srcs.length > 1 && !s.words && /position|thesis|stance/i.test(s.label)) return "The “" + s.label.replace(/^your\s+/i, "") + "” box is empty."; }
     for (i = 0; i < srcs.length; i++) { s = srcs[i]; if (s.words > cfg.hook_max && /hook|opening moment|attention/i.test(s.label)) return "Your " + s.label.toLowerCase() + " is " + s.words + " words; aim for under " + cfg.hook_max + "."; }
     for (i = 0; i < srcs.length; i++) {
       s = srcs[i]; var ex = s.expect || [];
