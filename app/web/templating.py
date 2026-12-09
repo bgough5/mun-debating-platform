@@ -146,7 +146,7 @@ def render(request: Request, template: str, ctx: dict | None = None, status: int
         "hp": env.globals["page_help"](request.url.path) if "page_help" in env.globals else ("Help", []),
     }
     area = club_area(request)
-    base.update(club_class=f"club-{area}" if area else "club-none", club_label={"mun": "Model UN", "deb": "Debating"}.get(area))
+    base.update(club_class=f"club-{area}" if area else "", club_label={"mun": "Model UN", "deb": "Debating"}.get(area))
     base.update(ctx or {})
     html = env.get_template(template).render(**base)
     resp = HTMLResponse(html, status_code=status, headers=headers)
