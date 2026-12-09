@@ -11,6 +11,8 @@ import hashlib
 import json
 import re
 
+from app.web.delivery import plain
+
 FULL_WORDS = 55          # most words on a full-speech card: about 25 seconds out loud
 DOT_WORDS = 9            # most words in a dot point
 DOTS_PER_CARD = 5
@@ -37,7 +39,9 @@ def paragraphs(text: str) -> list[str]:
 
 
 def dot(sentence: str) -> str:
-    """One sentence as a short dot point: filler dropped, cut to its first few words."""
+    """One sentence as a short dot point: filler dropped, cut to its first few words. Delivery marks are dropped
+    too: a pause or a stress cut in half would only confuse (D-105)."""
+    sentence = plain(sentence)
     s = _FILLER_RE.sub("", sentence.strip()).strip()
     if not re.search(r"\w", s):              # all greeting ("Honourable chair, fellow delegates."): keep it as written
         s = sentence.strip()
@@ -236,5 +240,6 @@ def target_seconds(conn, kind: str, sid: int, sections: list[tuple[str, str]]) -
         t = scalar(conn, "SELECT target_seconds FROM prep_speech WHERE id = ?", (sid,))
         if t:
             return int(t)
-    words = sum(len((text or "").split()) for _, text in sections)
+    from app.modules.debating.prep import words as count
+    words = sum(count(text) for _, text in sections)
     return max(60, -(-round(words / WPM * 60) // 30) * 30)

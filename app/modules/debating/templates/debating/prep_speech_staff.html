@@ -5,10 +5,28 @@
 {{ breadcrumb([("Debating", "/debating"), ("Student preparation", "/debating/prep?class_id=" ~ student.class_id), (student.name, None)]) }}
 <h1>{{ icon("speech") }} {{ title }}</h1>
 <p class="lede">{{ template.name if template else 'Speech' }} · {{ words }} words, about {{ seconds|mmss }} at {{ wpm }} words a minute (target {{ speech.target_seconds|mmss }})</p>
-{% call coach_layout("speech", aim=speech.target_seconds, readonly=True) %}
-{% for s in sections %}<section class="card" aria-labelledby="ss{{ loop.index }}"><h2 id="ss{{ loop.index }}" class="h4">{{ loop.index }}. {{ s.label }}</h2><p class="coach-read" data-coach-text data-coach-label="{{ s.label }}">{{ s.text or '' }}</p>{% if not s.text %}<p class="muted">Not written yet.</p>{% endif %}</section>{% endfor %}
+{% if goal %}<p class="goal-box"><span><strong>{{ icon("calibration") }} {{ student.first_name }} is working on:</strong> {{ goal.goal }}</span></p>{% endif %}
+{% if reviews %}{% set r = reviews[0] %}<p class="small"><strong>Last self-review</strong> ({{ r.created_at|when }}{% if r.recorded %}, after recording themselves{% endif %}): ticked {{ r.n }} of {{ r.of }}.{% if r.ticked %} {{ r.ticked|join('; ') }}.{% endif %}</p>{% endif %}
+<div class="row no-print"><a class="button secondary" href="/debating/prep/speeches/{{ speech.id }}/speech.docx" download>{{ icon("export") }} Word document</a>
+  <a class="button secondary" href="/debating/prep/speeches/{{ speech.id }}/drafts">{{ icon("history") }} Drafts{% if n_versions %} ({{ n_versions }}){% endif %}</a></div>
+<p class="small muted">Comment on any part (or one paragraph of it) and {{ student.first_name }} sees it under that part as they write. Your scores and overall comment are at the bottom.</p>
+{% call coach_layout(coach_kind, aim=speech.target_seconds, readonly=True) %}
+{% for s in sections %}<section class="card" aria-labelledby="ss{{ loop.index }}"><h2 id="ss{{ loop.index }}" class="h4">{{ loop.index }}. {{ s.label }}</h2><p class="coach-read" data-coach-text data-coach-label="{{ s.label }}"{% if s.expect %} data-coach-expect="{{ s.expect|join(' ') }}"{% endif %}>{{ s.text or '' }}</p>{% if not s.text %}<p class="muted">Not written yet.</p>{% endif %}
+  {% if comments.get(s.key) %}<ul class="t-comments" aria-label="Comments on {{ s.label }}">{% for c in comments[s.key] %}<li id="c{{ c.id }}">{% if c.quote %}<span class="t-quote">On “{{ c.quote }}”</span>{% endif %}<strong>{{ c.staff_name or 'Coordinator' }}:</strong> {{ c.body }}
+    <form method="post" action="/debating/prep/speeches/{{ speech.id }}/comments/{{ c.id }}/delete" class="inline">{{ hidden_csrf(csrf) }}<button type="submit" class="link">Remove<span class="visually-hidden"> this comment</span></button></form></li>{% endfor %}</ul>{% endif %}
+  {% if s.text %}<details class="no-print"><summary>Comment on {{ s.label|lower if sections|length > 1 else 'the speech' }}</summary>
+  <form method="post" action="/debating/prep/speeches/{{ speech.id }}/comments" class="comment-form">{{ hidden_csrf(csrf) }}
+    <input type="hidden" name="section_key" value="{{ s.key }}">
+    {% if s.paras|length > 1 %}<div class="field"><label for="cp-{{ s.key }}">Which paragraph</label><select id="cp-{{ s.key }}" name="para"><option value="">The whole part</option>{% for p in s.paras %}<option value="{{ loop.index0 }}">{{ loop.index }}: {{ p[:50] }}{{ '…' if p|length > 50 }}</option>{% endfor %}</select></div>{% endif %}
+    <div class="field"><label for="cb-{{ s.key }}">Comment</label><textarea id="cb-{{ s.key }}" name="body" rows="2" maxlength="1000" required></textarea></div>
+    <button type="submit" class="secondary">Add comment</button></form></details>{% endif %}
+</section>{% endfor %}
 {% endcall %}
-<form method="post" action="/debating/prep/speeches/{{ speech.id }}" class="stack">{{ hidden_csrf(csrf) }}
+<section class="card" aria-labelledby="h-score"><h2 id="h-score">{{ icon("ballot") }} Scores and overall comment</h2>
+<form method="post" action="/debating/prep/speeches/{{ speech.id }}" class="stack wide-form">{{ hidden_csrf(csrf) }}
+  {% if rubric %}<div class="grid">{% for c in rubric.criteria %}
+    <div class="field"><label for="rb-{{ c.code }}">{{ c.name }} <span class="hint">{{ c.hint }}</span></label>
+      <select id="rb-{{ c.code }}" name="rb_{{ c.code }}"><option value="">Not scored</option>{% for lv in c.levels %}<option value="{{ lv.level }}" {% if scores.get(c.code)|int == lv.level %}selected{% endif %}>{{ lv.level }}: {{ lv.descriptor }}</option>{% endfor %}</select></div>{% endfor %}</div>{% endif %}
   <div class="field"><label for="sc">Comment for {{ student.first_name }}</label><textarea id="sc" name="staff_comment" rows="3" maxlength="2000">{{ speech.staff_comment }}</textarea></div>
-  <button type="submit">Save comment</button></form>
+  <p><button type="submit">Save scores and comment</button></p></form></section>
 {% endblock %}

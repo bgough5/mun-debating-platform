@@ -25,10 +25,10 @@ student may open a resolution only in their own class's committee, and a ballot 
 |---|---|
 | Public | 47 |
 | Signed in (any role, checked per item) | 30 |
-| Students only | 56 |
-| Staff and coordinator | 122 |
+| Students only | 64 |
+| Staff and coordinator | 126 |
 | Coordinator only | 45 |
-| **Total** | **300** |
+| **Total** | **312** |
 
 ## Coordinator only
 
@@ -151,6 +151,10 @@ student may open a resolution only in their own class's committee, and a ballot 
 | POST | `/debating/prep/cases/{case_id}` |
 | GET | `/debating/prep/speeches/{speech_id}` |
 | POST | `/debating/prep/speeches/{speech_id}` |
+| POST | `/debating/prep/speeches/{speech_id}/comments` |
+| POST | `/debating/prep/speeches/{speech_id}/comments/{comment_id}/delete` |
+| GET | `/debating/prep/speeches/{speech_id}/drafts` |
+| GET | `/debating/prep/speeches/{speech_id}/speech.docx` |
 | GET | `/debating/rounds/{round_id}` |
 | POST | `/debating/rounds/{round_id}` |
 | GET | `/debating/rounds/{round_id}/f` |
@@ -258,7 +262,15 @@ student may open a resolution only in their own class's committee, and a ballot 
 | POST | `/me/prep/speeches/{speech_id}` |
 | GET | `/me/prep/speeches/{speech_id}/cards` |
 | POST | `/me/prep/speeches/{speech_id}/delete` |
+| GET | `/me/prep/speeches/{speech_id}/drafts` |
+| POST | `/me/prep/speeches/{speech_id}/drafts` |
+| POST | `/me/prep/speeches/{speech_id}/drafts/{version_id}/delete` |
+| POST | `/me/prep/speeches/{speech_id}/drafts/{version_id}/restore` |
+| POST | `/me/prep/speeches/{speech_id}/goal` |
+| POST | `/me/prep/speeches/{speech_id}/goal/{goal_id}/done` |
 | GET | `/me/prep/speeches/{speech_id}/rehearse` |
+| POST | `/me/prep/speeches/{speech_id}/review` |
+| GET | `/me/prep/speeches/{speech_id}/speech.docx` |
 | GET | `/me/sim` |
 | POST | `/me/sim` |
 | POST | `/me/sim/scenario` |

@@ -731,3 +731,105 @@ That we should abolish national anthems at sporting events,aff,3,"They can incre
 That we should abolish national anthems at sporting events,neg,1,"Anthems create pride and a sense of belonging."
 That we should abolish national anthems at sporting events,neg,2,"They are a tradition many people value."
 That we should abolish national anthems at sporting events,neg,3,"Athletes and fans can choose how they participate."
+That children should be paid for doing chores at home,aff,1,"Being paid teaches children how money works: earning it, saving it and deciding what is worth buying."
+That children should be paid for doing chores at home,aff,2,"Pay rewards effort fairly, the way adults are paid for work, and makes jobs less of a fight at home."
+That children should be paid for doing chores at home,aff,3,"Children who manage their own small income learn to budget early, which helps them later in life."
+That children should be paid for doing chores at home,neg,1,Helping at home is part of being in a family; paying for it teaches children to help only when there's money in it.
+That children should be paid for doing chores at home,neg,2,"Not every family can afford to pay, so the idea makes children whose families have less feel left out."
+That children should be paid for doing chores at home,neg,3,"Children can learn about money in other ways, such as pocket money that isn't tied to everyday jobs."
+That junior sport should not keep score,aff,1,Young players learn skills best when they can try things without fear of losing the game for the team.
+That junior sport should not keep score,aff,2,"Without scores, coaches give everyone a fair go on the field instead of playing only the best players."
+That junior sport should not keep score,aff,3,Many children quit sport because it stops being fun; taking away the pressure of winning keeps them playing.
+That junior sport should not keep score,neg,1,"Children keep score in their heads anyway, so pretending there isn't one doesn't take the pressure away."
+That junior sport should not keep score,neg,2,Learning to win well and lose well is one of the most important lessons sport teaches.
+That junior sport should not keep score,neg,3,A score gives players a goal to work towards and shows them how much they have improved.
+That every child should learn to swim at school,aff,1,"Swimming is a life-saving skill, and in a country with so much coastline and water every child should have it."
+That every child should learn to swim at school,aff,2,"Lessons at school reach every child, including those whose families can't pay for private lessons."
+That every child should learn to swim at school,aff,3,Learning together with classmates makes swimming less scary for children who are nervous in the water.
+That every child should learn to swim at school,neg,1,"School time is limited, and pools, buses and instructors take hours away from other learning."
+That every child should learn to swim at school,neg,2,"Many schools have no pool nearby, so the cost and travel would fall hardest on those schools."
+That every child should learn to swim at school,neg,3,"Families and local swimming clubs may teach swimming better, with more time in the water."
+That children should choose what they learn one day a week,aff,1,Children work harder and remember more when they are learning about something they care about.
+That children should choose what they learn one day a week,aff,2,"Choosing teaches responsibility: planning a project, sticking with it and showing what they found out."
+That children should choose what they learn one day a week,aff,3,A day of choice lets children discover talents and interests the normal timetable never shows.
+That children should choose what they learn one day a week,neg,1,"Children might choose only what is easy or fun, and miss the skills they need most."
+That children should choose what they learn one day a week,neg,2,"Teachers can't support thirty different projects at once, so many children would be left without help."
+That children should choose what they learn one day a week,neg,3,"Losing a whole day a week means less time for reading, writing and maths, which everything else depends on."
+That every school should have a quiet room at lunchtime,aff,1,"Some students find a noisy playground overwhelming, and a calm space helps them rest and feel safe."
+That every school should have a quiet room at lunchtime,aff,2,"A quiet room gives students a place to read, draw or talk with a friend without being pushed around."
+That every school should have a quiet room at lunchtime,aff,3,"Students who get a calm break come back to class ready to learn, which helps everyone."
+That every school should have a quiet room at lunchtime,neg,1,Lunchtime is for running around and playing; students need exercise and fresh air in the day.
+That every school should have a quiet room at lunchtime,neg,2,"A quiet room needs a teacher to supervise it, which takes staff away from the playground."
+That every school should have a quiet room at lunchtime,neg,3,"Students who are struggling need help to join in, not a separate room that keeps them apart."
+That books are better than films,aff,1,"Books let you imagine the characters and places yourself, so every reader's story is their own."
+That books are better than films,aff,2,"Books have room for more: characters' thoughts, side stories and details a film has to cut."
+That books are better than films,aff,3,Reading builds vocabulary and concentration in a way that watching does not.
+That books are better than films,neg,1,"Films bring stories to life with music, acting and pictures that a page cannot give."
+That books are better than films,neg,2,"Films can be shared by a whole family or class at once, so they bring people together."
+That books are better than films,neg,3,"Some people find reading hard, and films let everyone enjoy great stories."
+That 16-year-olds should be able to serve on juries,aff,1,"Juries are meant to be made up of the community, and young people are part of the community."
+That 16-year-olds should be able to serve on juries,aff,2,"Young people are often the ones accused in court, so they deserve peers who understand their lives."
+That 16-year-olds should be able to serve on juries,aff,3,"Sixteen-year-olds can already work and pay tax, so they can handle the responsibility of jury service."
+That 16-year-olds should be able to serve on juries,neg,1,"Jury service can mean hearing distressing evidence, which may harm someone so young."
+That 16-year-olds should be able to serve on juries,neg,2,"Sixteen-year-olds are still at school, and a long trial would take them away from their education."
+That 16-year-olds should be able to serve on juries,neg,3,"Most of the law treats adulthood as starting at eighteen, and jury service should match it."
+That scientists should bring back extinct animals,aff,1,"Humans caused many extinctions, so we have a duty to undo the damage where we can."
+That scientists should bring back extinct animals,aff,2,"Some extinct animals played a role in their ecosystems, and bringing them back could help those places recover."
+That scientists should bring back extinct animals,aff,3,The research would teach us a great deal about genetics that could help save species still alive today.
+That scientists should bring back extinct animals,neg,1,The money would do more good protecting the many animals that are endangered right now.
+That scientists should bring back extinct animals,neg,2,"A revived animal would have no natural home left, so it would live in a lab or a zoo, not the wild."
+That scientists should bring back extinct animals,neg,3,Releasing a species that has been gone for a long time could upset ecosystems in ways nobody can predict.
+That learning first aid should be compulsory for every student,aff,1,"Knowing what to do in the first few minutes of an emergency can save a life, and anyone might be first on the scene."
+That learning first aid should be compulsory for every student,aff,2,"If every student learns, every family, team and workplace will in time have people ready to help."
+That learning first aid should be compulsory for every student,aff,3,"First aid teaches calm, responsibility and care for others, which are useful far beyond emergencies."
+That learning first aid should be compulsory for every student,neg,1,"The timetable is already full, and every new compulsory subject pushes something else out."
+That learning first aid should be compulsory for every student,neg,2,"First aid skills fade if they aren't used, so a course at school may be forgotten by the time it's needed."
+That learning first aid should be compulsory for every student,neg,3,"Some students find the topic distressing, and they should be able to learn it when they are ready."
+"That graffiti should be treated as art, not vandalism",aff,1,"Graffiti can be skilful and creative, and many respected artists started by painting on walls."
+"That graffiti should be treated as art, not vandalism",aff,2,"Treating it as art would let cities set aside walls for it, turning grey spaces into colourful ones."
+"That graffiti should be treated as art, not vandalism",aff,3,Graffiti gives a voice to people who are shut out of galleries and the art world.
+"That graffiti should be treated as art, not vandalism",neg,1,"Painting on someone's property without permission is damage, however good it looks."
+"That graffiti should be treated as art, not vandalism",neg,2,Cleaning up graffiti costs councils and owners money that could be spent on other things.
+"That graffiti should be treated as art, not vandalism",neg,3,Calling it art would make it harder to stop tags and messages that make places feel unsafe.
+That tourists should pay a fee to visit popular natural places,aff,1,"Crowds wear down tracks and beaches, and a fee pays for the repairs and rangers they need."
+That tourists should pay a fee to visit popular natural places,aff,2,"A fee can limit numbers at the busiest places, so the experience is better and nature can recover."
+That tourists should pay a fee to visit popular natural places,aff,3,"Those who enjoy a place should help pay to protect it, instead of leaving the cost to local people."
+That tourists should pay a fee to visit popular natural places,neg,1,"Nature belongs to everyone, and a fee shuts out families who can't afford it."
+That tourists should pay a fee to visit popular natural places,neg,2,Fees can push visitors to nearby places that are unprotected and less able to cope.
+That tourists should pay a fee to visit popular natural places,neg,3,"Governments should fund national parks from taxes, because looking after them is a public responsibility."
+That towns should have a curfew for under-16s,aff,1,"A curfew keeps young people safer at night, when they are more likely to be hurt or get into trouble."
+That towns should have a curfew for under-16s,aff,2,"It gives parents and police a clear rule, instead of arguments about how late is too late."
+That towns should have a curfew for under-16s,aff,3,"Where groups gather late at night, a curfew can make a town centre feel safer for everyone."
+That towns should have a curfew for under-16s,neg,1,Punishing every young person for what a few do is unfair and treats them as suspects.
+That towns should have a curfew for under-16s,neg,2,"Many young people have good reasons to be out at night, such as work, sport or coming home from events."
+That towns should have a curfew for under-16s,neg,3,"Curfews can damage trust between young people and police, which makes communities less safe."
+That we should abolish mandatory minimum sentences,aff,1,"Judges hear all the facts of a case, and they should decide the punishment that fits it."
+That we should abolish mandatory minimum sentences,aff,2,Mandatory minimums can force harsh sentences on people whose circumstances deserve mercy.
+That we should abolish mandatory minimum sentences,aff,3,"Fixed sentences take away the incentive to plead guilty or co-operate, which can make trials longer."
+That we should abolish mandatory minimum sentences,neg,1,"Mandatory minimums make sure serious crimes are punished seriously, whichever judge hears the case."
+That we should abolish mandatory minimum sentences,neg,2,"They send a clear message about what society will not accept, which may deter some offenders."
+That we should abolish mandatory minimum sentences,neg,3,"Parliament is elected and answerable to voters, so it is right for it to set the limits on sentencing."
+That local residents should not be able to block new housing near them,aff,1,"Objections from people who already have homes keep out people who need them, especially the young."
+That local residents should not be able to block new housing near them,aff,2,"Blocking housing near jobs and transport pushes building to the edges of cities, with longer commutes."
+That local residents should not be able to block new housing near them,aff,3,"A housing shortage is a problem for the whole community, so a few neighbours shouldn't get a veto."
+That local residents should not be able to block new housing near them,neg,1,"Residents know their area best, and they should have a say in how it changes."
+That local residents should not be able to block new housing near them,neg,2,"New housing without new schools, roads and parks puts pressure on services everyone relies on."
+That local residents should not be able to block new housing near them,neg,3,"Taking away local say would leave decisions to developers, whose interest is profit, not the community."
+That insurers should never see genetic test results,aff,1,"Nobody chooses their genes, and it is unfair to charge people more for something they can't control."
+That insurers should never see genetic test results,aff,2,Fear of higher premiums stops people having tests that could help them prevent or treat illness.
+That insurers should never see genetic test results,aff,3,"Genetic data reveals information about whole families, who never agreed to share it."
+That insurers should never see genetic test results,neg,1,Insurance works by pricing risk; hiding important information means everyone else pays more.
+That insurers should never see genetic test results,neg,2,"If people can buy large policies knowing they are at high risk, insurers may have to raise prices for all."
+That insurers should never see genetic test results,neg,3,"Careful rules, such as limits on the size of policies covered, can protect people without a total ban."
+That the media should not name people accused of crimes before they are convicted,aff,1,"Being named can ruin someone's reputation and work for good, even if they are later found not guilty."
+That the media should not name people accused of crimes before they are convicted,aff,2,"Everyone is presumed innocent until proven guilty, and naming people early treats them as guilty."
+That the media should not name people accused of crimes before they are convicted,aff,3,Publicity before a trial can influence jurors and make a fair trial harder.
+That the media should not name people accused of crimes before they are convicted,neg,1,Open justice means the public can see who is being charged and how the courts treat them.
+That the media should not name people accused of crimes before they are convicted,neg,2,Naming the accused can encourage other victims or witnesses to come forward.
+That the media should not name people accused of crimes before they are convicted,neg,3,Secrecy could let powerful people hide charges against them that the public has a right to know about.
+That Australia should introduce an inheritance tax,aff,1,"Large inheritances pass on advantage that heirs did nothing to earn, which deepens inequality."
+That Australia should introduce an inheritance tax,aff,2,A tax on the largest estates could raise money for services without taxing people's work.
+That Australia should introduce an inheritance tax,aff,3,"Many comparable countries tax inheritances, and a tax with a high threshold would not touch most families."
+That Australia should introduce an inheritance tax,neg,1,Money that has been earned and taxed once shouldn't be taxed again just because its owner died.
+That Australia should introduce an inheritance tax,neg,2,"Family homes, farms and businesses could have to be sold to pay the tax."
+That Australia should introduce an inheritance tax,neg,3,"Wealthy families can often avoid such taxes with trusts and gifts, so the tax raises less than promised."

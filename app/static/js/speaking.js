@@ -293,7 +293,7 @@
 
   // ---------- speech writer: live word count and speaking time ----------
   var WPM = 130;
-  function countWords(s) { var m = (s || "").trim().match(/\S+/g); return m ? m.length : 0; }
+  function countWords(s) { var m = (s || "").match(/\S*[A-Za-z0-9\u00C0-\u024F]\S*/g); return m ? m.length : 0; }   // as prep.WORD_RE: "/" and "*" marks aren't words
   function syncWriter() {
     var root = $("[data-speech-writer]"); if (!root) return;
     var total = 0;
@@ -310,6 +310,34 @@
   }
   document.addEventListener("input", function (e) { if (e.target.closest("[data-speech-writer]")) syncWriter(); });
   document.addEventListener("change", function (e) { if (e.target.closest("[data-speech-writer]")) syncWriter(); });
+
+  // ---------- delivery marks (D-105): "/" a pause, *word* stress, typed or added with the buttons ----------
+  var lastBox = null;
+  document.addEventListener("focusin", function (e) { if (e.target.matches("[data-speech-writer] textarea[data-section]")) lastBox = e.target; });
+  function addMark(kind, btn) {
+    var root = btn.closest("[data-speech-writer]"), ta = lastBox && root.contains(lastBox) ? lastBox : root.querySelector("textarea[data-section]");
+    if (!ta) return;
+    var s = ta.selectionStart, e = ta.selectionEnd, v = ta.value, add, from = s, to = e;
+    if (kind === "pause") {
+      add = (s > 0 && !/\s$/.test(v.slice(0, s)) ? " " : "") + "/" + (/^\s/.test(v.slice(e)) ? "" : " ");
+    } else {
+      var sel = v.slice(s, e), lead = sel.match(/^\s*/)[0].length, trail = sel.length - sel.replace(/\s+$/, "").length;
+      from = s + lead; to = e - trail; sel = v.slice(from, to);
+      if (!sel || /[*\n]/.test(sel) || sel.length > 80) {
+        var st = root.querySelector("[data-autosave-status]");
+        if (st) st.textContent = !sel ? "Select a word or a few words first, then press Stress." : "Stress a few words on one line at a time.";
+        ta.focus(); return;
+      }
+      add = "*" + sel + "*";
+    }
+    if (ta.maxLength > 0 && v.length - (to - from) + add.length > ta.maxLength) return;
+    ta.focus(); ta.setRangeText(add, from, to, "end");
+    ta.dispatchEvent(new Event("input", { bubbles: true }));
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest("[data-mark-pause], [data-mark-stress]"); if (!b) return;
+    addMark(b.hasAttribute("data-mark-pause") ? "pause" : "stress", b);
+  });
 
   // ---------- rehearsal: one section at a time against the target time ----------
   function rehearse(dir) {
@@ -332,7 +360,120 @@
     if (e.key === "ArrowLeft" || e.key === "PageUp") { e.preventDefault(); rehearse(-1); }
   });
 
-  function init() { syncBellButtons(); syncSlots(); initPractice(); syncWriter(); rehearse(0); }
+  // ---------- teleprompter (D-105): the whole speech scrolls at a speaking pace, read between the gold markers ----------
+  var TP = null;
+  var SIZES = ["1.4rem", "1.8rem", "2.3rem", "2.9rem", "3.6rem"];
+  function tpStore(k, v) { try { if (v === undefined) return window.localStorage.getItem(k); window.localStorage.setItem(k, v); } catch (e) { return null; } }
+  function initPrompter() {
+    var root = $("[data-prompter]"); if (!root) { TP = null; return; } if (root._tp) return;
+    var win = root.querySelector("[data-prompter-window]");
+    TP = root._tp = { root: root, win: win, words: parseInt(root.getAttribute("data-words") || "0", 10), playing: false, pos: 0, last: 0,
+                      wpm: Math.max(60, Math.min(240, parseInt(tpStore("soc-prompter-wpm") || "130", 10) || 130)),
+                      size: Math.max(0, Math.min(SIZES.length - 1, parseInt(tpStore("soc-prompter-size") || "1", 10) || 1)) };
+    tpSync();
+  }
+  function tpSync() {
+    if (!TP) return;
+    TP.win.style.fontSize = SIZES[TP.size];
+    TP.root.querySelector("[data-prompter-wpm]").textContent = TP.wpm;
+    var b = TP.root.querySelector("[data-prompter-play]");
+    b.setAttribute("aria-pressed", TP.playing ? "true" : "false");
+    TP.root.querySelector("[data-prompter-label]").textContent = TP.playing ? "Pause" : (TP.pos > 0 ? "Carry on" : "Start");
+    TP.root.classList.toggle("playing", TP.playing);
+  }
+  function tpFrame(ts) {
+    if (!TP || !TP.playing) return;
+    var win = TP.win, dt = TP.last ? Math.min(0.25, (ts - TP.last) / 1000) : 0; TP.last = ts;
+    if (Math.abs(win.scrollTop - Math.round(TP.pos)) > 2) TP.pos = win.scrollTop;   // the reader scrolled by hand
+    var dist = win.scrollHeight - win.clientHeight, secs = Math.max(1, TP.words / TP.wpm * 60);
+    TP.pos = Math.min(dist, TP.pos + dist / secs * dt); win.scrollTop = TP.pos;
+    if (TP.pos >= dist - 0.5) { TP.playing = false; tpSync(); return; }
+    window.requestAnimationFrame(tpFrame);
+  }
+  function tpPlay(on) {
+    if (!TP) return;
+    var link = TP.root.querySelector("[data-prompter-timer]"), stage = (practiceRoot() || { getAttribute: function () { return ""; } }).getAttribute("data-stage");
+    if (link && link.checked) {
+      var go = $("[data-practice-go]"), pause = $("[data-practice-pause]");
+      if (on && (stage === "setup" || stage === "review" || !stage) && go && !go.hidden) go.click();
+      else if (stage === "speak" && pause && P && P.running !== on) pause.click();
+    }
+    TP.playing = on; TP.last = 0; tpSync();
+    if (on) window.requestAnimationFrame(tpFrame);
+  }
+  document.addEventListener("click", function (e) {
+    if (!TP) return;
+    var b = e.target.closest("[data-prompter] button"); if (!b) return;
+    if (b.hasAttribute("data-prompter-play")) tpPlay(!TP.playing);
+    else if (b.hasAttribute("data-prompter-speed")) { TP.wpm = Math.max(60, Math.min(240, TP.wpm + parseInt(b.getAttribute("data-prompter-speed"), 10))); tpStore("soc-prompter-wpm", String(TP.wpm)); tpSync(); }
+    else if (b.hasAttribute("data-prompter-size")) { TP.size = Math.max(0, Math.min(SIZES.length - 1, TP.size + parseInt(b.getAttribute("data-prompter-size"), 10))); tpStore("soc-prompter-size", String(TP.size)); tpSync(); }
+    else if (b.hasAttribute("data-prompter-top")) { TP.pos = 0; TP.win.scrollTop = 0; tpSync(); }
+    else if (b.hasAttribute("data-prompter-full")) {
+      if (document.fullscreenElement) document.exitFullscreen(); else if (TP.root.requestFullscreen) TP.root.requestFullscreen().catch(function () { /* not allowed here */ });
+    }
+  });
+  document.addEventListener("keydown", function (e) {
+    if (!TP || e.altKey || e.ctrlKey || e.metaKey) return;
+    var t = e.target; if (t && t.closest && t.closest("input, textarea, select")) return;
+    if (e.key === " " && !(t && t.closest && t.closest("button"))) { e.preventDefault(); tpPlay(!TP.playing); }
+    else if (e.key === "ArrowUp" || e.key === "ArrowDown") { e.preventDefault(); TP.root.querySelector('[data-prompter-speed="' + (e.key === "ArrowUp" ? "10" : "-10") + '"]').click(); }
+  });
+
+  // ---------- record yourself (D-106): MediaRecorder, kept in the browser; only the student can save it, to the laptop ----------
+  var REC = null;
+  function initRecorder() {
+    var root = $("[data-recorder]"); if (!root || root._rec) return;
+    root._rec = true;
+    if (!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder)) return;   // no microphone support: stays hidden
+    root.hidden = false;
+  }
+  function recStatus(t) { var s = $("[data-recorder] [data-rec-status]"); if (s) s.textContent = t; }
+  function recDiscard() {
+    var root = $("[data-recorder]"); if (!root) return;
+    if (REC && REC.url) URL.revokeObjectURL(REC.url);
+    var a = root.querySelector("[data-rec-audio]"); a.removeAttribute("src"); a.load();
+    root.querySelector("[data-rec-save]").removeAttribute("href");
+    root.querySelector("[data-rec-result]").hidden = true;
+    var f = $("[data-rec-flag]"); if (f) f.value = "0";
+    if (REC) REC.url = null;
+  }
+  document.addEventListener("click", function (e) {
+    var root = $("[data-recorder]"); if (!root || !e.target.closest("[data-recorder]")) return;
+    var start = root.querySelector("[data-rec-start]"), stop = root.querySelector("[data-rec-stop]");
+    if (e.target.closest("[data-rec-start]")) {
+      recDiscard();
+      navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+        var chunks = [], rec = new MediaRecorder(stream), began = Date.now();
+        REC = { rec: rec, url: null };
+        rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) chunks.push(ev.data); };
+        rec.onstop = function () {
+          stream.getTracks().forEach(function (t) { t.stop(); });
+          var blob = new Blob(chunks, { type: rec.mimeType || "audio/webm" });
+          REC.url = URL.createObjectURL(blob);
+          root.querySelector("[data-rec-audio]").src = REC.url;
+          root.querySelector("[data-rec-save]").href = REC.url;
+          root.querySelector("[data-rec-result]").hidden = false;
+          var f = $("[data-rec-flag]"); if (f) f.value = "1";
+          root.setAttribute("data-state", "done");
+          recStatus("Recorded " + clock((Date.now() - began) / 1000) + ". Listen back, then tick how it went below.");
+        };
+        rec.start();
+        root.setAttribute("data-state", "recording");
+        start.hidden = true; stop.hidden = false; stop.focus();
+        recStatus("Recording. Speak your speech, then press Stop.");
+      }).catch(function () {
+        recStatus("The microphone isn't available. Allow it for this site in the browser, or rehearse without recording.");
+      });
+    } else if (e.target.closest("[data-rec-stop]")) {
+      if (REC && REC.rec.state !== "inactive") REC.rec.stop();
+      stop.hidden = true; start.hidden = false; start.lastChild.textContent = " Record again"; start.focus();
+    } else if (e.target.closest("[data-rec-discard]")) {
+      recDiscard(); recStatus("Recording deleted."); root.setAttribute("data-state", "idle");
+    }
+  });
+  window.addEventListener("pagehide", function () { if (REC && REC.url) URL.revokeObjectURL(REC.url); });
+
+  function init() { syncBellButtons(); syncSlots(); initPractice(); syncWriter(); rehearse(0); initPrompter(); initRecorder(); }
   document.addEventListener("DOMContentLoaded", init);
   document.addEventListener("htmx:afterSettle", init);
   if (document.readyState !== "loading") init();

@@ -28,7 +28,7 @@
   {% for c in cards %}<section data-card {% if not loop.first %}hidden{% endif %} aria-labelledby="rc{{ loop.index }}">
     <h2 id="rc{{ loop.index }}" class="h3">{{ c.heading or ("Card " ~ loop.index) }}</h2>
     {% if mode == 'dots' %}<ul class="rehearse-card">{% for line in c.body.splitlines() if line.strip() %}<li>{{ line.strip() }}</li>{% endfor %}</ul>
-    {% else %}{% for para in c.paras if para.strip() %}<p class="rehearse-card">{{ para.strip() }}</p>{% endfor %}{% endif %}
+    {% else %}{% for para in c.paras if para.strip() %}<p class="rehearse-card">{{ para.strip()|delivery }}</p>{% endfor %}{% endif %}
   </section>{% endfor %}
   <div class="row"><button type="button" class="secondary" data-card-prev>{{ icon("undo") }} Back</button><button type="button" data-card-next>Next card {{ icon("next") }}</button></div>
 </div>

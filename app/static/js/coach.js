@@ -17,7 +17,7 @@
 
   // ---------- reading the text ----------
   var WORD = /[A-Za-z0-9À-ɏ][A-Za-z0-9À-ɏ'’-]*/g;
-  function words(text) { var m = (text || "").trim().match(/\S+/g); return m ? m.length : 0; }
+  function words(text) { var m = (text || "").match(/\S*[A-Za-z0-9\u00C0-\u024F]\S*/g); return m ? m.length : 0; }   // as prep.WORD_RE
   function tokens(text) { var out = [], m; WORD.lastIndex = 0; while ((m = WORD.exec(text))) out.push({ w: m[0], s: m.index, e: m.index + m[0].length }); return out; }
   function sentences(text) {
     var out = [], re = /[^.!?\n]*[^.!?\n\s][^.!?\n]*[.!?]*/g, m;
@@ -60,7 +60,8 @@
     this.sources = Array.prototype.map.call(scope.querySelectorAll("[data-coach-text]"), function (el, i) {
       var lab = el.getAttribute("data-coach-label");
       if (!lab && el.id) { var l = scope.querySelector('label[for="' + el.id + '"]'); if (l) lab = (l.childNodes[0] && l.childNodes[0].textContent || l.textContent).trim(); }
-      return { el: el, edit: el.tagName === "TEXTAREA", label: lab || "Part " + (i + 1), text: el.tagName === "TEXTAREA" ? el.value : el.textContent, ranges: [] };
+      var ex = (el.getAttribute("data-coach-expect") || "").split(/\s+/).filter(Boolean);
+      return { el: el, edit: el.tagName === "TEXTAREA", label: lab || "Part " + (i + 1), text: el.tagName === "TEXTAREA" ? el.value : el.textContent, ranges: [], expect: ex };
     });
     this.target = scope.querySelector("[name=target_seconds]");
     var aimSel = panel.querySelector("[data-c-aim]");
@@ -170,7 +171,7 @@
     var tech = {}; this.techs.forEach(function (t) { tech[t.code] = 0; });
     var cum = 0, minutes = [], per = this.pace;
     this.sources.forEach(function (src, si) {
-      var text = src.text, r = [];
+      var text = src.text, r = []; src.tech = {};
       var tk = tokens(text), ss = sentences(text);
       src.words = words(text); total += src.words; sents += ss.length; toks += tk.length;
       tk.forEach(function (t, i) {
@@ -187,11 +188,11 @@
       ss.forEach(function (s, i) {
         if (s.n > cfg.long) { longs.push({ si: si, n: s.n, i: longs.length }); r.push({ s: s.s, e: s.e, cls: "long", key: "long:" + (longs.length - 1) }); }
         (opens[s.first] = opens[s.first] || []).push([si, s.s, s.s + s.first.length]);
-        if (i > 0 && s.two.indexOf(" ") > 0 && s.two === ss[i - 1].two) { tech.anaphora = (tech.anaphora || 0) + 1; r.push({ s: s.s, e: s.s + s.two.length, cls: "tech", key: "tech:anaphora" }); }
+        if (i > 0 && s.two.indexOf(" ") > 0 && s.two === ss[i - 1].two) { tech.anaphora = (tech.anaphora || 0) + 1; src.tech.anaphora = (src.tech.anaphora || 0) + 1; r.push({ s: s.s, e: s.s + s.two.length, cls: "tech", key: "tech:anaphora" }); }
       });
       self.techs.forEach(function (t) {
         var re = t.code === "teamline" ? self.teamRe : t.re; if (!re) return;
-        findAll(re, text, "tech", "tech:" + t.code).forEach(function (m) { tech[t.code]++; r.push(m); });
+        findAll(re, text, "tech", "tech:" + t.code).forEach(function (m) { tech[t.code]++; src.tech[t.code] = (src.tech[t.code] || 0) + 1; r.push(m); });
       });
       if (cfg.first_person) findAll(/\b(?:I|me|my|myself)\b/g, text, "filler", "first").forEach(function (m) { firstP++; r.push(m); });
       src.ranges = r;
@@ -254,10 +255,11 @@
       R.openers.map(function (w) { return chip("open:" + w, plural(R.opens[w].length, "sentence") + " start “" + esc(w) + "”", "mk-repeat"); })); }
     if (R.firstP) { issues += 1; group("Speaking for your country", "In committee you speak for your country, not yourself: try “The delegation of …” or the country's name instead of I, me or my.",
       [chip("first", "I / me / my <b>×" + R.firstP + "</b>", "mk-filler")]); }
-    var box = p.querySelector("[data-c-check]");
+    var box = p.querySelector("[data-c-check]"), parts = this.parts();
     if (!R.total) box.innerHTML = '<p class="small muted">Write a few sentences and the coach will look for repeated words, fillers and sentences too long to say in one breath.</p>';
-    else if (!issues) box.innerHTML = '<p class="check-clear">' + ico("ok") + " No repeats, fillers or long sentences. Read it aloud to check the flow.</p>";
-    else box.innerHTML = html.join("");
+    else if (!issues) box.innerHTML = '<p class="check-clear">' + ico("ok") + " No repeats, fillers or long sentences. Read it aloud to check the flow.</p>" + parts.html;
+    else box.innerHTML = html.join("") + parts.html;
+    issues += parts.todo;
     p.querySelector('[data-c-n="check"]').textContent = issues ? String(issues) : "";
     // Techniques
     var shown = 0, used = 0;
@@ -275,6 +277,25 @@
     // One quiet summary for screen readers, after the typing stops
     var say = plural(R.total, "word") + ", about " + clock(secs) + ". " + verdict + ".";
     clearTimeout(this.sayT); this.sayT = setTimeout(function () { var s = p.querySelector("[data-c-say]"); if (s.textContent !== say) s.textContent = say; }, 1500);
+  };
+  // The structure check (D-105): each part of a template can name the techniques that part usually needs
+  // (data-coach-expect). Advice, not a mark: any one of them will do, and the coach can miss one.
+  Coach.prototype.parts = function () {
+    var names = {}, todo = 0, rows = [], self = this;
+    // Only techniques the coach can spot here: the team line needs one to look for.
+    this.techs.forEach(function (t) { if (t.code === "teamline" ? self.teamRe : (t.re || t.code === "anaphora")) names[t.code] = t.name; });
+    this.sources.forEach(function (src, i) {
+      var ex = src.expect.filter(function (c) { return names[c]; }); if (!ex.length) return;
+      var hit = ex.filter(function (c) { return (src.tech || {})[c]; }), state, say;
+      if (!src.words) { state = "empty"; say = "Not written yet. It usually needs " + ex.map(function (c) { return names[c].toLowerCase(); }).join(" or ") + "."; }
+      else if (hit.length) { state = "done"; say = "Has " + hit.map(function (c) { return names[c].toLowerCase(); }).join(", ") + "."; }
+      else { state = "todo"; todo++; say = "Try " + ex.map(function (c) { return names[c].toLowerCase(); }).join(" or ") + "."; }
+      rows.push('<li class="part-' + state + '" data-c-part="' + i + '">' + (state === "done" ? ico("ok") : '<span class="part-dot" aria-hidden="true"></span>') +
+                '<span><strong>' + esc(src.label) + ":</strong> " + esc(say) + "</span></li>");
+    });
+    if (!rows.length) return { todo: 0, html: "" };
+    return { todo: todo, html: '<div class="check-group"><h3>Each part</h3><ul class="coach-parts">' + rows.join("") +
+             '</ul><p class="check-hint">What each part of this structure usually has. Any one will do; it\'s a guide, not a rule.</p></div>' };
   };
   Coach.prototype.stat = function (k, v) { var d = this.panel.querySelector('[data-c-stat="' + k + '"]'); if (d && d.textContent !== String(v)) { d.textContent = v; } };
 

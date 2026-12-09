@@ -113,6 +113,18 @@ Speeches can be converted into editable cue cards, dot points or full-text forma
 
 Printing options support four cue cards per A4 page.
 
+Writing and rehearsing a prepared speech (D-105, D-106):
+
+- Fifteen structures in three groups (speeches, debating, Model UN), each with a prompt for every part.
+- A check for each part: what that part usually has (a hook with a question, a rebuttal that names the other side), as advice.
+- Delivery marks: `/` for a pause and `*word*` for stress, shown when rehearsing, on cue cards and in Word.
+- A teleprompter that scrolls the speech at a chosen speaking pace.
+- Record yourself and listen back: the recording stays in the browser, and only the student can save it to the laptop.
+- Self-review ticks and one goal after each rehearsal.
+- Drafts to save, compare word by word and go back to.
+- Teachers' comments on each part or paragraph, and a rubric for the written speech.
+- Export to Word.
+
 ### Tournaments and competitions
 
 A competition management environment supporting debating tournaments, speaking competitions and multi-activity events.
@@ -571,6 +583,7 @@ Additional project documentation is available in the `docs/` directory.
 | `docs/permissions.md` | Permissions and access controls |
 | `docs/backup-restore.md` | Backup and recovery procedures |
 | `docs/pilot-checklist.md` | Deployment and operational readiness |
+| `docs/club-run-sheet.md` | Running the lunchtime club with The Session (Term 1, 2027) |
 | `docs/design/mun-committee-flow.html` | Committee workflow reference |
 | `docs/screens/index.md` | Application screenshot gallery |
 

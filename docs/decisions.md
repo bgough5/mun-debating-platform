@@ -388,6 +388,59 @@ Ben: "there also should be groups that get saved, ie i create a debating juniors
 
 
 
+### D-106 Speech writing, part two: drafts and compare, a teacher's comments and rubric, recording yourself — Decided (8 Dec 2026, Ben)
+
+The second bundle Ben chose on 8 Dec (migration 0023).
+
+- **Drafts and compare** (`speech_version`).
+  - "Save as a draft" sits in the speech form: it saves what's in the boxes, then keeps a copy under a name the student may give ("Draft 3" if not). There are at most 30 a speech.
+  - The Drafts page lists them, compares any two (or a draft and now) part by part, word by word (`prep.diff_words`, difflib). Added words are underlined in green and cut words struck through, each with a hidden "[added]" or "[cut]" for screen readers.
+  - Going back to a draft first saves the speech as it is now as a draft ("Before going back to …"), so nothing is lost.
+  - Teachers can read and compare a student's drafts, but not change them.
+- **A teacher's comments on each part or paragraph** (`speech_comment`).
+  - On the teacher's view, every written part has "Comment on …"; a part with more than one paragraph can take a comment on one paragraph.
+  - The comment keeps that paragraph's opening words (`quote`), so it still makes sense after the student edits.
+  - The student sees the comments under that part as they write. A comment can be removed.
+- **A rubric for the written speech** (`speech_written`: structure, ideas and evidence, language, audience and purpose; 1–5 with descriptors), seeded by `seed_content_updates`.
+  - The teacher scores it beside the overall comment (`prep_speech.staff_scores`).
+  - The student sees each score with its descriptor. Unscored criteria aren't shown.
+- **Record yourself** (Rehearse).
+  - The browser records the microphone (MediaRecorder) and plays it back. The recording never leaves the browser: the student can save it to the laptop, and it is gone when they leave the page.
+  - The section shows only where the browser can record.
+  - After a rehearsal, "After you rehearse" has seven ticks ("I paused after my main points" …) and the goal (D-105) in one form. Only the ticks, whether they recorded, and the goal are saved (`speech_review`).
+  - The speech and the teacher's view show the last self-review.
+- **Erasing a student** deletes their drafts and self-reviews and the teachers' comments on their speeches.
+
+### D-105 Speech writing: structures, a check for each part, delivery marks, the teleprompter, goals and Word — Decided (8 Dec 2026, Ben)
+
+Ben chose these from a list of suggestions for the speech-writing section (cloud session, 8 Dec, the same exception as the front door). The rule from D-076 and D-100 still holds: the platform gives structures, prompts and checks, never the words.
+
+- **More structures, in groups.** The "Write a speech" form groups the templates under Speeches, Debating and Model UN (`prep.GROUPS`).
+  - New speeches: motivated sequence and problem and solution.
+  - New debate speeches: first affirmative, first negative, second speaker, third speaker and reply.
+  - New Model UN speeches: opening speech, right of reply and a speech for an amendment.
+  - The group is read from the seed file (`prep.template_meta()`), so databases that already hold the older templates need no migration. A template a teacher adds counts as a plain speech.
+  - The group also picks the speech coach's kind: a debate speech gets rebuttal and the team line, and a Model UN speech gets diplomatic address and the clauses.
+- **A check for each part.**
+  - A template section can list `expect`: the techniques that part usually has (a hook expects a question, a figure or a story).
+  - The coach lists each part under "Each part": done, try one, or not written yet. Any one technique will do; it is advice, and only a written part that lacks one counts in the Check number.
+  - Only techniques the coach can spot are asked for, so a prepared debate speech with no team line to look for never asks for one.
+- **Delivery marks.**
+  - A student types "/" for a pause ("//" for a long one) and "*a word*" for stress, or uses the two buttons under the title.
+  - Their text is stored exactly as typed. `app/web/delivery.py` shows the marks, as the `delivery` filter, which escapes first and adds only two kinds of tag. They show when rehearsing, on the teleprompter, on full cue cards and in Word.
+  - Dot-point cards drop them, because a cut-off mark would confuse.
+  - Marks never count as words: a word needs a letter or a digit (`prep.WORD_RE`, the same pattern in `speaking.js` and `coach.js`).
+- **The teleprompter.** Rehearse has two views: one part at a time, and the teleprompter (`?view=prompter`).
+  - The whole speech scrolls past two gold markers at a set number of words a minute (130 to start; up and down arrows or −/+ change it).
+  - It can start the timer at the same time, and it has a full-screen mode. Space starts and pauses it.
+  - The speed and the text size are kept in the browser.
+- **A goal after each rehearsal** (`speech_goal`, migration 0022).
+  - The student picks one thing to work on, or writes their own (up to 200 characters).
+  - It shows on the speech, when they rehearse it again, and on the teacher's view, until they tick it off. A new goal ticks off the old one.
+  - Goals are the student's words, so `erase_student` deletes them.
+- **Word.** "Word document" on the speech (the student's own, or a teacher's view) downloads it with stress in bold and pauses as a gold slash (`exports.speech_docx`). Empty parts are left out.
+- **Screenshots** for review are in `docs/design/img/speech-writing/` (`tools/speech_writing_shots.py`). The teleprompter was checked at 1366×768: the timer becomes a strip so the reading window stays on screen.
+
 ### D-104 The Session: measured medal bands, and a room that moves — Decided (9–10 Nov 2026, Ben)
 
 Ben asked for medals that mean something: the highest score, the median and the standard deviation on each path, rounded to whole numbers.
