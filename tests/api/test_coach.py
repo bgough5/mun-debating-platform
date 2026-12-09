@@ -90,6 +90,15 @@ def test_the_coach_sits_beside_a_prepared_speech_and_a_debate_speech(app, coord)
     assert _panel(staff)["readonly"] and "Our opponents told you that zoos are safe." in staff
 
 
+def test_the_teachers_view_shows_delivery_marks_formatted_and_keeps_the_coach_text(app, coord):
+    st = db_rows(app, "SELECT id FROM student WHERE active = 1 ORDER BY id LIMIT 1")[0]["id"]
+    c = join_as(app, st)
+    sid = free_speech(c, "*every* student / chose what to wear")
+    staff = coord.get(f"/debating/prep/speeches/{sid}").text
+    assert '<strong class="dm-stress">every</strong>' in staff and 'class="dm-pause"' in staff
+    assert 'class="coach-read" data-coach-text' in staff and "*every* student" in staff   # the coach still reads the raw text
+
+
 def test_the_coach_sits_beside_model_un_speeches_with_the_countrys_name(app, coord):
     com = ga(app)
     m = member_of(app, com["id"])[0]

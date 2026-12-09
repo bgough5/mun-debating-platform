@@ -161,7 +161,9 @@ def table_edit(request: Request, name: str, key: str):
             raise UserError("That row doesn't exist.", 404)
         opts = {c.name: _ref_options(conn, c) for c in t.cols if c.type == "ref"}
         events = history(conn, name, key)
-    return render(request, "admin/edit.html", {"title": f"Edit {t.label}", "t": t, "row": row, "opts": opts,
+    shown = next((c.name for c in t.cols if c.name in ("name", "title", "label")), t.cols[0].name if t.cols else None)
+    what = str(row.get(shown) or "").strip() if shown else ""
+    return render(request, "admin/edit.html", {"title": f"Edit {what or t.label}", "t": t, "row": row, "opts": opts,
                                                "is_new": False, "events": events, "key": key})
 
 
