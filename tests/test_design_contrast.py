@@ -65,3 +65,23 @@ def test_the_session_uses_only_tokens():
     used = set(re.findall(r"var\(--([a-z0-9-]+)", css)) - {"p", "secs", "n", "fx-n", "fx-ink", "fx-strike", "fx-land"}   # set by script: a clause's chance on its dial, the summit timer, a talk group's columns (session-talks.js), the motion timings (session-fx.js)
     defined = set(re.findall(r"--([a-z0-9-]+):", CSS))
     assert used <= defined, used - defined
+
+
+def test_the_game_pages_keep_the_classic_base_stylesheet():
+    """The Carnival facelift restyles the platform, never the game: The Session, the projector board and the Play solo
+    board load app-classic.css (app.css frozen before the facelift) instead of app.css, and nothing else loads it."""
+    root = Path(__file__).resolve().parents[1] / "app"
+    classic = (root / "static" / "css" / "app-classic.css").read_text(encoding="utf-8")
+    body = re.sub(r":root\s*\{.*?\}", "", classic, count=1, flags=re.S)
+    assert re.findall(r"#[0-9A-Fa-f]{6}\b|#[0-9A-Fa-f]{3}\b", body) == []          # colours only in its own :root
+    games = {"modules/sim/templates/sim/_session_head.html", "modules/sim/templates/sim/play_game.html",
+             "modules/chair/templates/chair/board.html"}
+    loaders = {p.relative_to(root).as_posix() for p in root.rglob("*.html") if "app-classic.css" in p.read_text(encoding="utf-8")}
+    assert loaders == games
+    for g in games:
+        assert "/static/css/app.css" not in (root / g).read_text(encoding="utf-8"), g
+    defined = set(re.findall(r"--([a-z0-9-]+):", classic))
+    for name, script_set in (("session.css", {"p", "secs", "n", "fx-n", "fx-ink", "fx-strike", "fx-land"}),
+                             ("board.css", {"w", "h", "sx", "sy", "sr"})):
+        used = set(re.findall(r"var\(--([a-z0-9-]+)", (root / "static" / "css" / name).read_text(encoding="utf-8"))) - script_set
+        assert used <= defined, (name, used - defined)

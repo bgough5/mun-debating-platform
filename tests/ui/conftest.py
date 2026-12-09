@@ -82,7 +82,9 @@ def login(page, live, who="coordinator", passphrase=COORD_PASS):
     page.goto(live.url + "/login")
     page.select_option("#who", who)
     page.fill("#pp", passphrase)
-    page.click("button:has-text('Sign in')")
+    # Wait until the sign-in has really landed: a page load straight after the click can cancel the boosted POST.
+    with page.expect_response(lambda r: r.request.method == "POST" and r.url.split("?")[0].endswith("/login")):
+        page.click("button:has-text('Sign in')")
     page.wait_for_load_state("networkidle")
 
 

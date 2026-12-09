@@ -92,12 +92,14 @@ def test_w1_in_browser(page, live):
     article = page.locator(f"#p{para}")
     article.locator("summary:has-text('Table an amendment')").click()
     article.locator("textarea[name=proposed_text]").fill("Suggests all wealthy developed States increase support to the Green Climate Fund, reviewed every two years.")
-    article.locator("button:has-text('Table amendment')").click()
+    with page.expect_response(lambda r: r.request.method == "POST"):
+        article.locator("button:has-text('Table amendment')").click()
     page.wait_for_load_state("networkidle")
     assert "tabled" in page.content()
     page.goto(f"{live.url}/mun/paragraphs/{para}/compare")
     assert page.locator("table tbody tr").count() >= 3
     page.locator("table tbody tr").nth(2).locator("a").click()
+    page.wait_for_url(re.compile(r"/mun/predict/amendment/\d+"))
     page.wait_for_load_state("networkidle")
     assert "Who decides it" in page.content()
     page.click("button:has-text('Create lobbying tasks')")
