@@ -17,7 +17,8 @@
   <p class="small"><a href="/people/groups">Groups</a> · <a href="/people/cards">Print sign-in cards</a></p>{% endif %}
 </section>{% endif %}
 {% if modules.chair %}<section class="card dash-session" aria-labelledby="h-session"><p class="eyebrow">02 &middot; The Session</p><h2 id="h-session">{{ icon("committee") }} The Session</h2>
-<p class="dash-figure"><span class="numeral">{{ session_done }}</span><span class="label">finished session{{ '' if session_done == 1 else 's' }} by students</span></p>
+{% if session_done %}<p class="dash-figure"><span class="numeral">{{ session_done }}</span><span class="label">finished session{{ '' if session_done == 1 else 's' }} by students</span></p>
+{% else %}<p class="muted">No finished sessions by students yet.</p>{% endif %}
 <p>The Model UN campaign students play on their own, at the club or at home. Students sign in with their code to keep their progress.</p>
 <ul class="dash-links">
   <li><a href="/session/results">Students' results</a></li>

@@ -104,8 +104,8 @@ def _negotiation_label(settings) -> str:
     return negotiation_label(settings)
 
 
-_MUN_AREA = ("/mun", "/chair", "/club/mun", "/me/committees", "/me/sim", "/live", "/floor")
-_DEB_AREA = ("/debating", "/club/debating", "/me/prep", "/me/practice", "/practice")
+_MUN_AREA = ("/mun", "/chair", "/club/mun", "/me/committees", "/me/sim", "/me/cards/mun", "/live", "/floor")
+_DEB_AREA = ("/debating", "/club/debating", "/me/prep", "/me/practice", "/me/cards", "/practice")   # after _MUN_AREA, so /me/cards/mun stays Model UN
 
 
 def club_area(request: Request) -> str | None:

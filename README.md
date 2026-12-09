@@ -124,6 +124,7 @@ Writing and rehearsing a prepared speech (D-105, D-106):
 - Drafts to save, compare word by word and go back to.
 - Teachers' comments on each part or paragraph, and a rubric for the written speech.
 - Export to Word.
+- Autosave: a speech saves itself shortly after typing stops, and when the page is left or the lid closes. A status line says when it last saved.
 
 ### Tournaments and competitions
 
@@ -340,6 +341,8 @@ The initial staff visit requires creation of an administrative passphrase.
 Other devices on the same local network can access the application through the network address displayed by the startup process.
 
 Student access is managed through individual sign-in credentials.
+
+The front page offers two doors, **Model UN** and **Debating**. Each leads to its club's home: Model UN offers The Session and the student's committees, and Debating offers speech writing, cases and timed practice. After signing in with their code, a student picks their club, and their page leads with that club's tools. Staff use the quiet **Staff & classes** link and land on the Dashboard. Pages carry their club's colour (maroon for Model UN, green for Debating) in the South Oakleigh look; The Session and the projector board keep their own look.
 
 ### Desktop shortcut
 

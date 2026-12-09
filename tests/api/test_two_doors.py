@@ -88,3 +88,17 @@ def test_my_page_leads_with_the_chosen_clubs_tools(app):
     assert mun.index('id="h-session"') < mun.index("My delegations") < mun.index('id="h-deb"') and 'id="h-speech"' not in mun
     assert "Switch to Debating" in mun and 'href="/me/prep"' in mun               # debating tools stay reachable below
     assert me.get("/me?club=nonsense").text.count("Choose a club") in (0, 1)
+
+
+def test_each_page_wears_its_clubs_colour():
+    from starlette.requests import Request
+    from app.web.templating import club_area
+
+    def area(url, cookie=""):
+        path, _, query = url.partition("?")
+        headers = [(b"cookie", cookie.encode())] if cookie else []
+        return club_area(Request({"type": "http", "path": path, "query_string": query.encode(), "headers": headers}))
+    assert area("/me/cards/speech/1") == "deb" and area("/me/cards/case/2/print") == "deb"   # cue cards (9 Dec sweep)
+    assert area("/me/cards/mun/3") == "mun"
+    assert area("/mun/committees/1") == "mun" and area("/debating/prep") == "deb" and area("/people") is None
+    assert area("/me?club=debating") == "deb" and area("/me", "soc_club=mun") == "mun" and area("/start?kind=speeches") == "deb"

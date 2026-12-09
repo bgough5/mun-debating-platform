@@ -235,7 +235,7 @@ def event_log(request: Request, entity: str = "", actor: str = "", before: int |
     with request.app.state.db.read() as conn:
         data = rows(conn, sql + " ORDER BY seq DESC LIMIT 200", params)
         entities = [r["entity"] for r in rows(conn, "SELECT DISTINCT entity FROM event_log ORDER BY entity")]
-    return render(request, "admin/log.html", {"title": "Change log", "data": data, "entity": entity, "actor": actor,
+    return render(request, "admin/log.html", {"title": "Change log", "data": data, "entity": entity, "who_filter": actor,   # not "actor": the header reads that as who is signed in
                                               "entities": entities})
 
 

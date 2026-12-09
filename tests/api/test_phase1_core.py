@@ -121,3 +121,12 @@ def test_practice_game_linked(coord):
     assert r.status_code == 200 and "8000/client/player.html" in r.text
     r = coord.get("/practice-game/solo")
     assert r.status_code == 200 and "<html" in r.text.lower()
+
+
+def test_the_change_log_keeps_the_signed_in_header(coord):
+    # Its "Who" filter once went to the template as `actor`, which the header reads as who is signed in, so the page
+    # showed the signed-out header (found in the 9 Dec visual sweep).
+    for url in ("/admin/log", "/admin/log?actor=Mia"):
+        page = coord.get(url).text
+        assert "Sign out" in page and "Staff sign in" not in page, url
+    assert 'value="Mia"' in coord.get("/admin/log?actor=Mia").text

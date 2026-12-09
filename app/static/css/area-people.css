@@ -71,3 +71,6 @@ footer.door-foot p { margin: 0 auto; max-width: none; }
 
 /* Start an activity: the step boxes are a plain rounded outline with a maroon top rule (the large curve bent the rule). */
 .start-form fieldset.step { border-radius: var(--radius); border-top-width: 3px; }
+
+/* People → Staff: the passphrase form and Deactivate sit on one line, aligned along the bottom. */
+.staff-acts { align-items: flex-end; gap: .6rem 2rem; margin-top: .9rem; }

@@ -12,11 +12,13 @@
     <fieldset><legend>Classes</legend><div class="checks">
       {% for c in classes %}<label><input type="checkbox" name="class_id" value="{{ c.id }}" {% if c.id in by_staff.get(sf.id, []) %}checked{% endif %}> {{ c.name }}</label>{% endfor %}
     </div></fieldset><button type="submit" class="secondary">Save classes<span class="visually-hidden"> for {{ sf.name }}</span></button></form>
+  <div class="row staff-acts">
   <form method="post" action="/people/staff" class="inline">{{ hidden_csrf(csrf) }}<input type="hidden" name="action" value="passphrase"><input type="hidden" name="staff_id" value="{{ sf.id }}">
     <div class="field"><label for="pp{{ sf.id }}">New passphrase</label><input id="pp{{ sf.id }}" type="password" name="passphrase" minlength="10" autocomplete="new-password"></div>
     <button type="submit" class="secondary">Set passphrase</button></form>
   <form method="post" action="/people/staff" class="inline">{{ hidden_csrf(csrf) }}<input type="hidden" name="action" value="{{ 'deactivate' if sf.active else 'activate' }}"><input type="hidden" name="staff_id" value="{{ sf.id }}">
     <button type="submit" class="secondary">{{ 'Deactivate' if sf.active else 'Reactivate' }}<span class="visually-hidden"> {{ sf.name }}</span></button></form>
+  </div>
 </section>
 {% endfor %}
 <section class="card" aria-labelledby="h-ns"><h2 id="h-ns">Add a staff member</h2>

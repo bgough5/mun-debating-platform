@@ -38,7 +38,7 @@
       <tbody>
       {% for t in tables %}
         <tr><td><a href="/admin/t/{{ t.name }}">{{ t.label }}</a></td><td class="num">{{ counts[t.name] }}</td>
-            <td><a href="/admin/csv/{{ t.name }}.csv">{{ icon("export") }} Export<span class="visually-hidden"> {{ t.label }}</span></a></td></tr>
+            <td class="nowrap"><a href="/admin/csv/{{ t.name }}.csv">{{ icon("export") }} Export<span class="visually-hidden"> {{ t.label }}</span></a></td></tr>
       {% endfor %}
       </tbody>
     </table>

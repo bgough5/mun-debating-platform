@@ -58,6 +58,7 @@ a:hover { color: var(--maroon-dk); text-decoration-thickness: 2px; }
 .skip { position: absolute; left: -999px; top: 0; background: var(--card); color: var(--maroon); padding: .5rem 1rem; z-index: 100; }
 .skip:focus { left: .5rem; top: .5rem; }
 .visually-hidden { position: absolute !important; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.nowrap { white-space: nowrap; }   /* short action links in a table's last column (Edit, Export) */
 .icon { width: 1.15em; height: 1.15em; vertical-align: -.2em; flex: none; stroke: currentColor; fill: none; }
 
 /* ---------- header and navigation: the canvas, a club-colour band across the top, a quiet text nav with a gold underline ---------- */
@@ -189,6 +190,7 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
 /* ---------- forms ---------- */
 form.stack { display: grid; gap: .85rem; max-width: 640px; }
 form.stack.wide-form { max-width: none; }
+form.stack > button, form.stack > .button { justify-self: start; }   /* a pill keeps its own width in a stacked form */
 .template-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem; align-items: start; }
 .template-group { display: grid; gap: .4rem; margin: 0; }
 /* Delivery marks (D-105): "/" a pause, *word* stress, shown when rehearsing and on cue cards */
